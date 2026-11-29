@@ -16,3 +16,31 @@ test('the app serves the editor with its theme applied', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('font-family', /Inter Variable/);
   expect(errors).toEqual([]);
 });
+
+test('the page carries the onclip brand: title and favicon', async ({ page, request }) => {
+  await page.goto('/');
+
+  await expect(page).toHaveTitle('onclip');
+  const icon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(icon).toHaveCount(1);
+  const href = await icon.getAttribute('href');
+  expect(href).toBeTruthy();
+  const response = await request.get(href ?? '');
+  expect(response.ok()).toBe(true);
+  const svg = await response.text();
+  // The play-clip mark: the triangle in the brand teal, cut by a masked slice.
+  expect(svg).toContain('#00deba');
+  expect(svg).toContain('<mask');
+});
+
+test('the brand assets are served for use outside the app', async ({ request }) => {
+  for (const path of [
+    '/brand/onclip-mark.svg',
+    '/brand/onclip-wordmark.svg',
+    '/brand/onclip-wordmark-light.svg',
+  ]) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBe(true);
+    expect(response.headers()['content-type'], path).toContain('image/svg+xml');
+  }
+});

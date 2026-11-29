@@ -46,12 +46,13 @@ through another library.
 
 ## Assets
 
-| Asset                          | Source                                                                      | Licence                                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Icons                          | `lucide-react`                                                              | ISC                                                                                             |
-| Placeholder mark               | Drawn for this repository (`src/components/ui/icon.tsx`)                    | Apache-2.0, with the rest of the code                                                           |
-| Inter Variable                 | `@fontsource-variable/inter`                                                | SIL Open Font License 1.1                                                                       |
-| `tests/visual/benchmark/*.png` | Screenshots of Onlook Studio's design lab, taken with the user's clone tool | Test fixtures. They show Onlook's logo and its licensed icon set as pixels. See the note below. |
+| Asset                          | Source                                                                                                                                  | Licence                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Icons                          | `lucide-react`                                                                                                                          | ISC                                                                                             |
+| onclip mark                    | Drawn for this repository (`src/components/ui/icon.tsx`, `src/app/icon.svg`, `public/brand/`)                                           | Apache-2.0, with the rest of the code. The onclip name and logo are the project's brand         |
+| onclip wordmark lettering      | "onclip" set in Inter SemiBold (`@fontsource/inter` 5.2.5, weight 600) and converted to outlines in `public/brand/onclip-wordmark*.svg` | SIL Open Font License 1.1 (outlined artwork from an OFL font is permitted)                      |
+| Inter Variable                 | `@fontsource-variable/inter`                                                                                                            | SIL Open Font License 1.1                                                                       |
+| `tests/visual/benchmark/*.png` | Screenshots of Onlook Studio's design lab, taken with the user's clone tool                                                             | Test fixtures. They show Onlook's logo and its licensed icon set as pixels. See the note below. |
 
 Onlook's icons (Central Icons, licensed to Onlook's team) and Onlook's name,
 logo and wordmark are not covered by its Apache-2.0 licence (`ASSETS.md` in

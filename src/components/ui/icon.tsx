@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useId } from 'react';
 
 export const icons = {
   add: Plus,
@@ -79,17 +80,32 @@ export function Icon({ name, size = 'xl', className }: IconProps) {
   return <Glyph aria-hidden="true" focusable="false" className={cn(BASE, SIZE[size], className)} />;
 }
 
-/** A neutral placeholder mark. Replace it with the product's own logo. */
+/**
+ * The onclip mark: a rounded play triangle cut by one diagonal slice (a clip that has been
+ * trimmed). Drawn in the brand colour (`primary` in DESIGN.md). The same shape is in
+ * public/brand/ and src/app/icon.svg; keep them in step.
+ */
 export function Mark({ className }: { className?: string }) {
+  // Each mark needs its own mask id: two marks on one page must not share one.
+  const maskId = `onclip-cut-${useId().replace(/:/g, '')}`;
   return (
     <svg
       aria-hidden="true"
       focusable="false"
+      data-brand="onclip-mark"
       viewBox="0 0 24 24"
       fill="none"
-      className={cn(BASE, SIZE.xl, className)}
+      className={cn(BASE, SIZE.xl, 'text-primary', className)}
     >
-      <path d="M4 14a8 8 0 0 1 16 0v4h-4v-4a4 4 0 0 0-8 0v4H4z" fill="currentColor" />
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="white" />
+        <path d="M2.5 17.6 21.5 9.4" stroke="black" strokeWidth="1.9" strokeLinecap="round" />
+      </mask>
+      <path
+        mask={`url(#${maskId})`}
+        fill="currentColor"
+        d="M7.4 4.3C6.3 3.7 5 4.5 5 5.7v12.6c0 1.2 1.3 2 2.4 1.4l10.9-6.3c1.1-.6 1.1-2.2 0-2.8z"
+      />
     </svg>
   );
 }

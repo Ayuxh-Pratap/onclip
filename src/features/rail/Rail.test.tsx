@@ -19,6 +19,33 @@ describe('Rail', () => {
     ).toEqual(['', '']);
   });
 
+  it('shows the onclip mark, in the brand colour, on the logo button', () => {
+    renderEditor(<Rail />);
+    const logo = screen.getByRole('button', { name: 'onclip' });
+    const mark = logo.querySelector('svg[data-brand="onclip-mark"]');
+    expect(mark).not.toBeNull();
+    expect(mark).toHaveClass('text-primary');
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    // The slice through the play triangle is a mask; its id must be unique per mark.
+    const maskId = mark?.querySelector('mask')?.id;
+    expect(maskId).toBeTruthy();
+    expect(mark?.querySelector('path[mask]')).toHaveAttribute('mask', `url(#${maskId})`);
+  });
+
+  it('gives each onclip mark its own mask id', () => {
+    renderEditor(
+      <>
+        <Rail />
+        <Rail />
+      </>,
+    );
+    const ids = Array.from(document.querySelectorAll('svg[data-brand="onclip-mark"] mask')).map(
+      (mask) => mask.id,
+    );
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
+
   it('shows Files as the pressed view at first', () => {
     renderEditor(<Rail />);
     expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');

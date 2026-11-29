@@ -241,7 +241,9 @@ the feature's folder with a test next to it: change the test first.
 for the keys and description, `EditorShortcuts.tsx` for what it does.
 
 **An icon:** [src/components/ui/icon.tsx](src/components/ui/icon.tsx).
-The logo placeholder is `Mark` in the same file.
+The onclip mark is `Mark` in the same file; the standalone logo files (mark, wordmark
+for dark and light backgrounds) are in [public/brand/](public/brand/), and the favicon is
+[src/app/icon.svg](src/app/icon.svg). Keep all four in step.
 
 **A route:** add a folder under `src/app/` as usual in the App Router. The
 editor is `src/app/page.tsx`, a server component that loads the snapshot and

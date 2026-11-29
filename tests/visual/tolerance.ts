@@ -6,8 +6,8 @@
  * the share of different pixels is at most MAX_DIFFERENT.
  *
  * Nothing is masked. The app is known to differ from the benchmark in two ways, both counted in
- * the measured numbers below: the icons (Lucide, not Onlook's licensed set) and the logo (a
- * placeholder). See docs/decisions.md.
+ * the measured numbers below: the icons (Lucide, not Onlook's licensed set) and the logo (the
+ * onclip mark). See docs/decisions.md.
  */
 export const THRESHOLD = 0.1;
 

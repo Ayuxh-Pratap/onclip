@@ -11,7 +11,7 @@ Onlook's team by Iconists) and the Onlook name, logo and wordmark are not
 covered by the Apache-2.0 licence and may not be reused in another project.
 
 Chosen: Lucide icons (ISC licence) at the same size, stroke weight and colour,
-and a neutral placeholder mark in place of the logo. This is a known visual
+and the onclip play-clip mark (drawn for this repository) in place of the logo. This is a known visual
 difference from the benchmark. It is not masked in the visual tests; it is most
 of the measured difference.
 
