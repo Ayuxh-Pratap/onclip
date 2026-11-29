@@ -1,0 +1,24 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## UI SDK
+
+Before using ui-sdk, follow the ui-sdk skill at
+`node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`, and read
+`node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also
+search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read
+`rendering.md` next to it.
+
+## Design system
+
+`DESIGN.md` is the source of truth for every design value. Change a value
+there, run `npm run tokens:build`, and use the generated custom property. A
+literal colour, length or duration in a stylesheet or component fails
+`npm run lint`. See `docs/architecture.md`.

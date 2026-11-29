@@ -1,0 +1,40 @@
+/* UI SDK adds its behaviour CSS to this layer; declared first so every style here wins. */
+@layer ui-sdk;
+
+@import '@ui-sdk/core/web.css';
+@import '../design-system/tokens.css';
+@import '../design-system/theme.css';
+
+/* Closed UI SDK content rendered on the server stays hidden until hydration (UI SDK docs, "The ui-sdk Layer"). */
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--color-ground);
+  color: var(--color-text-primary);
+  font: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-raised) transparent;
+}
+
+:focus-visible {
+  outline: var(--size-rule) solid var(--color-primary);
+  outline-offset: var(--size-border);
+}

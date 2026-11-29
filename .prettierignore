@@ -1,0 +1,10 @@
+.next
+node_modules
+package-lock.json
+playwright-report
+test-results
+tests/visual/benchmark
+src/design-system/tokens.css
+src/design-system/tokens.ts
+next-env.d.ts
+AGENTS.md

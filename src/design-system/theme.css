@@ -1,0 +1,29 @@
+/*
+ * The UI SDK theme. UI SDK's components are unstyled; its optional stylesheet,
+ * @ui-sdk/core/web.css, is themed by setting these --ui-* custom properties.
+ * Every one is set from a token generated from DESIGN.md (tokens.css), and
+ * scripts/build-tokens.test.ts fails if one is missing or is a literal.
+ */
+:root {
+  color-scheme: dark;
+
+  --ui-background: var(--color-panel);
+  --ui-foreground: var(--color-text-primary);
+  --ui-muted: var(--color-fill-hover);
+  --ui-muted-foreground: var(--color-text-tertiary);
+  --ui-border: var(--color-border);
+  --ui-input: var(--color-border);
+  --ui-primary: var(--color-inverse);
+  --ui-primary-foreground: var(--color-on-inverse);
+  --ui-destructive: var(--color-danger);
+  --ui-ring: var(--color-primary);
+  --ui-ring-border: var(--color-primary);
+  --ui-overlay: var(--color-scrim);
+  --ui-shadow: var(--shadow-float);
+  --ui-radius: var(--radius-sm);
+  --ui-spacing: var(--space-unit);
+  --ui-font-size: var(--font-size-body);
+  --ui-line-height: var(--leading-body);
+  --ui-font-sans: var(--font-family);
+  --ui-font-mono: var(--font-family-mono);
+}

@@ -1,0 +1,175 @@
+# Architecture and test plan
+
+This is the plan the code follows. It describes what is built, not what might be.
+
+## What this is
+
+An independent rebuild of the editor shell of Onlook Studio (Apache-2.0) as a
+Next.js application: an icon rail, a resizable left panel, an infinite canvas of
+frames, a Design/Preview switch, a floating toolbar and a resizable chat panel.
+One route (`/`), dark theme only, desktop first.
+
+## Priorities when two requirements disagree
+
+1. A real Next.js app (App Router, TypeScript strict).
+2. The benchmark's visuals do not change.
+3. UI SDK is the foundation of the design system.
+4. `DESIGN.md` is the source of truth for values.
+5. Everything is test-driven.
+6. Behaviour is state-driven and ported from Onlook's rules.
+
+Decisions taken under this order are recorded in [decisions.md](decisions.md).
+
+## Folder structure
+
+```
+DESIGN.md                    source of truth for every design value
+src/
+  app/                       routes only: layout, page, global stylesheet
+  design-system/
+    tokens.css               GENERATED from DESIGN.md (never edited by hand)
+    tokens.ts                GENERATED: the numbers behaviour code needs
+    theme.css                DESIGN.md tokens mapped onto UI SDK's --ui-* tokens
+    ui/                      base components: UI SDK parts + token-only styles
+    icons/                   icon set (Lucide) and the placeholder mark
+  features/
+    editor/                  the shell: store, regions, shortcuts, layout rules
+    rail/                    logo menu, Files / Artifacts, Help
+    left-panel/              project title, Pages, Designs, split, Artifacts
+    canvas/                  camera, frames, mode switch, toolbar, previews
+    chat/                    transcript, pinned prompt, composer, model, usage
+  data/                      typed data layer: interfaces, in-memory mock, seed
+  lib/                       small framework-free helpers shared by features
+tests/
+  e2e/                       Playwright: every user-visible behaviour
+  visual/                    Playwright: pixel comparison with the benchmark
+scripts/                     token generator, token-usage check
+docs/                        this plan, decisions, provenance
+```
+
+Rules: `app/` holds no logic. A feature folder owns its components, its pure
+logic (`*.ts`, no React, no DOM) and their tests, side by side. Features talk to
+each other only through the editor store and the data layer. Only
+`design-system/` and `features/*/**.module.css` contain CSS, and that CSS may
+only use tokens (enforced by `scripts/check-token-usage.mjs`, run in `lint`).
+
+## Design-system hierarchy
+
+```
+DESIGN.md  ──generate──▶  tokens.css + tokens.ts  ──▶  theme.css (--ui-* mapping)
+   (Google design.md        (CSS custom properties)       (UI SDK web.css theme)
+    format, linted)                                              │
+                                                                 ▼
+                              base components (design-system/ui) ──▶ features ──▶ screen
+```
+
+- `DESIGN.md` follows https://github.com/google-labs-code/design.md and is
+  linted with its CLI (`npm run design:lint`).
+- `scripts/build-tokens.mjs` parses `DESIGN.md` with the linter's own parser and
+  writes `tokens.css` and `tokens.ts`. A unit test regenerates both in memory
+  and fails if the committed files differ, so the theme cannot drift.
+- UI SDK ships unstyled behaviours and components plus an optional stylesheet,
+  `@ui-sdk/core/web.css`, themed through `--ui-*` custom properties.
+  `theme.css` sets every `--ui-*` token from a `DESIGN.md` token. That is UI
+  SDK's own theming model; it has no other.
+- Base components compose UI SDK parts (`Menu`, `Tooltip`, `Popover`, `Toggle`,
+  `Radio`, `Toolbar`, `Resizable`, `Button`, `Separator`, `Meter`, `Textarea`,
+  `ScrollArea`) and style them from `data-slot` and state attributes.
+- Behaviours UI SDK ships in its core are used directly: `createViewport`
+  (canvas pan and zoom), `createStickToBottom` (transcript follows its end),
+  `useShortcut` (keyboard shortcuts).
+
+## State model
+
+One client store (Zustand), `features/editor/store.ts`, holds interface state:
+
+| State             | Type                     | Written by             |
+| ----------------- | ------------------------ | ---------------------- |
+| `mode`            | `'design' \| 'preview'`  | mode switch, `d` / `p` |
+| `chromeHidden`    | `boolean`                | `mod+.`, `mod+\`       |
+| `leftView`        | `'files' \| 'artifacts'` | rail                   |
+| `panels`          | `{ sidebar, chat }` px   | resize handles         |
+| `pagesHeight`     | `number \| undefined` px | Pages/Designs split    |
+| `tool`            | `'select' \| 'pan' \| …` | toolbar                |
+| `selectedFrameId` | `string \| null`         | canvas, Designs list   |
+| `camera`          | `{ x, y, zoom }`         | mount fit, pan, zoom   |
+
+Reducers are pure functions tested without React. Derived values (which panels
+are hidden, what the panels cover, each panel's maximum width) are pure
+selectors over the store. The chat feature keeps its own store for the
+transcript, model, effort and draft.
+
+## Data layer
+
+`src/data/types.ts` defines the domain: `Project`, `Page`, `Design`,
+`CanvasFrame`, `TranscriptMessage`, `ModelOption`, `Usage`.
+`src/data/data-source.ts` defines the one interface components depend on:
+
+```ts
+interface EditorDataSource {
+  getSnapshot(): Promise<EditorSnapshot>; // everything the shell opens with
+  sendMessage(input: SendMessageInput): Promise<TranscriptMessage>;
+  setModel(selection: ModelSelection): Promise<ModelSelection>;
+}
+```
+
+`src/data/memory/` is the only implementation: an in-memory source seeded from
+the lab's sample project. The server component `app/page.tsx` reads the seed
+snapshot and renders the shell with it; the client reaches the same interface
+through `DataSourceProvider`. A real back end implements `EditorDataSource` and
+is swapped in at `src/data/index.ts`; no component changes. There are no route
+handlers because nothing in scope needs one.
+
+## Behaviour: where each rule lives
+
+Each behaviour is a pure function ported from Onlook's source, with the React
+wiring next to it. `docs/provenance.md` maps every one to its origin.
+
+| Behaviour                         | Pure logic                           | Wiring                         |
+| --------------------------------- | ------------------------------------ | ------------------------------ |
+| Canvas camera fit                 | `canvas/camera.ts`                   | `canvas/Canvas.tsx`            |
+| Panel limits and switch clearance | `editor/panels.ts`                   | `editor/SidePanels.tsx`        |
+| Canvas cover                      | `editor/panels.ts`                   | toolbar, mode band             |
+| Pages/Designs split               | `left-panel/page-split.ts`           | `left-panel/Sections.tsx`      |
+| Design / Preview                  | `editor/store.ts`                    | `canvas/ModeSwitch.tsx`        |
+| Toolbar fold                      | `lib/spring.ts`, `canvas/fold.ts`    | `canvas/Toolbar.tsx`           |
+| Hide chrome, `d` / `p`            | `editor/shortcuts.ts`                | `editor/Shortcuts.tsx`         |
+| Pinned prompt                     | `chat/sticky-plan.ts`                | `chat/Transcript.tsx`          |
+| Tooltip timings                   | `design-system/ui/tooltip-warmth.ts` | `design-system/ui/Tooltip.tsx` |
+| Toolbar previews                  | `canvas/tool-preview.ts`             | `canvas/ToolPreview.tsx`       |
+| Frame chrome and ring             | `canvas/frame-geometry.ts`           | `canvas/Frame.tsx`             |
+
+## Test pyramid
+
+| Layer      | Tool                                                       | What it proves                                                        |
+| ---------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| Static     | `tsc`, ESLint, Prettier, design.md lint, token-usage check | types hold, no raw values in CSS, `DESIGN.md` is valid                |
+| Unit       | Vitest                                                     | every pure function and reducer, with the numbers from Onlook's rules |
+| Component  | Vitest + Testing Library (jsdom)                           | roles, names, keyboard, focus and callbacks of each component         |
+| End to end | Playwright against the production build                    | every user-visible behaviour in a real browser                        |
+| Visual     | Playwright + pixelmatch                                    | the app matches the benchmark screenshots at three sizes              |
+
+Tests are written before the code they cover. `npm run verify` runs every layer
+in order; CI runs the same command.
+
+## Visual regression
+
+- Benchmark: `tests/visual/benchmark/{laptop,desktop,wide}.png`, copied
+  unchanged from the clone's reference capture (1280x720, 1440x900, 1920x1080).
+- Method: Playwright loads `/` in Chromium at each size, waits for fonts and
+  the transcript's first paint, takes a viewport screenshot and compares it
+  with the benchmark using pixelmatch. The diff image is attached to the report.
+- No masks. Known differences (icons and logo, see decisions) are counted in
+  the tolerance, not hidden.
+- Tolerance is stated in `tests/visual/tolerance.ts` and in the README, with
+  the measured value beside it.
+- The benchmark files are never written by the test run: there is no
+  "update snapshots" path for them.
+- The benchmark was captured on Windows; text rasterises differently on other
+  systems, so CI runs on `windows-latest`.
+
+## Out of scope
+
+A real AI agent, authentication, a database, live web pages inside frames and
+the desktop shell. They are listed as follow-ups in the README and are not
+stubbed.
