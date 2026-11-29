@@ -1,0 +1,92 @@
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  width: var(--layout-rail);
+  padding-block-end: var(--space-4);
+  border-inline-end: var(--size-border) solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  padding-block-start: var(--space-2-5);
+}
+
+.rule {
+  width: var(--space-6);
+  height: var(--size-hairline);
+  background: var(--color-border);
+}
+
+.views {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: stretch;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: center;
+  padding-block: var(--space-1);
+}
+
+.viewButton,
+.trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state-change-duration) var(--motion-state-change-easing),
+    color var(--motion-state-change-duration) var(--motion-state-change-easing);
+}
+
+.viewButton:hover,
+.trigger:hover,
+.trigger[data-open] {
+  background: var(--color-fill-hover);
+  color: var(--color-text-primary);
+}
+
+.viewButton[data-pressed] {
+  border: 0;
+  background: var(--color-fill-pressed);
+  color: var(--color-text-primary);
+}
+
+.caption {
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+}
+
+.viewButton[data-pressed] + .caption {
+  color: var(--color-text-primary);
+}
+
+.foot {
+  margin-block-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewButton,
+  .trigger {
+    transition: none;
+  }
+}

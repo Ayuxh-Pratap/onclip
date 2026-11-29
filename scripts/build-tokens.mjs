@@ -135,13 +135,14 @@ export function buildTokens(markdown) {
     );
     css.push(`  --shadow-${name}: ${value};`);
   }
-  for (const [name, value] of Object.entries(extensions.opacity ?? {})) {
-    css.push(`  --opacity-${name}: ${value};`);
-    ts.opacity[camel(name)] = value;
-  }
-  for (const [name, value] of Object.entries(extensions.layer ?? {})) {
-    css.push(`  --layer-${name}: ${value};`);
-    ts.layer[camel(name)] = value;
+  // Every other extension group is a set of unitless numbers: opacity, layer, scale, stroke.
+  for (const [group, values] of Object.entries(extensions)) {
+    if (group === 'elevation' || group === 'spring') continue;
+    ts[group] ??= {};
+    for (const [name, value] of Object.entries(values)) {
+      css.push(`  --${group}-${name}: ${value};`);
+      ts[group][camel(name)] = value;
+    }
   }
   Object.assign(ts.spring, extensions.spring ?? {});
 

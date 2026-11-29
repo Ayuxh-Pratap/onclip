@@ -1,0 +1,62 @@
+/* Laid over the canvas: only the panels and their handles take the pointer. */
+.group {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-panel);
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.start,
+.end {
+  display: flex;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.gap {
+  padding: 0;
+  pointer-events: none;
+}
+
+/* A line with no width of its own; its hit area reaches past it. */
+.handle {
+  width: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.handle::before {
+  inset: 0 calc(-0.5 * var(--size-handle));
+}
+
+.handle::after {
+  position: absolute;
+  inset: 0 calc(-0.5 * var(--size-rule));
+  background: transparent;
+  content: '';
+  transition: background-color var(--motion-state-change-duration) var(--motion-state-change-easing);
+}
+
+.handle[data-hovering]::after,
+.handle[data-dragging]::after,
+.handle:focus-visible::after {
+  background: var(--color-text-tertiary);
+}
+
+.group[data-hidden] > .start,
+.group[data-hidden] > .end,
+.group[data-hidden] > .handle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle::after {
+    transition: none;
+  }
+}

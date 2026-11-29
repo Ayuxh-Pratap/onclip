@@ -1,9 +1,7 @@
-import { PRODUCT_NAME } from '@/lib/product';
+import { getInitialSnapshot } from '@/data';
+import { EditorShell } from '@/features/editor/EditorShell';
 
-export default function EditorPage() {
-  return (
-    <main aria-label="Editor">
-      <h1>{PRODUCT_NAME}</h1>
-    </main>
-  );
+export default async function EditorPage() {
+  const snapshot = await getInitialSnapshot();
+  return <EditorShell snapshot={snapshot} />;
 }

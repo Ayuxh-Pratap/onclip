@@ -1,0 +1,63 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state-change-duration) var(--motion-state-change-easing),
+    color var(--motion-state-change-duration) var(--motion-state-change-easing);
+}
+
+.lg {
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+}
+
+.md {
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+}
+
+.sm {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+}
+
+.button:hover:not([data-disabled]),
+.button[data-open] {
+  background: var(--color-fill-hover);
+  color: var(--color-text-primary);
+}
+
+.button[data-pressed],
+.button[data-pressed]:hover {
+  background: var(--color-fill-pressed);
+  color: var(--color-text-primary);
+}
+
+.solid {
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.button[data-disabled] {
+  opacity: var(--opacity-disabled);
+  cursor: default;
+}
+
+/* An unavailable control keeps the look it will have when its feature exists. */
+.button[data-unavailable] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

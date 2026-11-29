@@ -79,6 +79,7 @@
   --space-13: 52px;
   --space-unit: 4px;
   --space-0-5: 2px;
+  --space-0-75: 3px;
   --space-1-5: 6px;
   --space-2-25: 9px;
   --space-2-5: 10px;
@@ -99,6 +100,7 @@
   --size-control-md: 28px;
   --size-control-lg: 32px;
   --size-pill: 36px;
+  --size-run: 122px;
   --size-handle: 16px;
   --size-menu: 170px;
   --size-usage: 218px;
@@ -116,6 +118,9 @@
   --layout-top-bar: 36px;
   --layout-mode-band: 56px;
   --layout-panel-header: 42px;
+  --layout-project-header: 66.5px;
+  --layout-section-header: 44px;
+  --layout-row: 31px;
   --layout-fit-margin: 48px;
   --layout-clearance-gap: 12px;
   --layout-section-floor: 72px;
@@ -127,6 +132,9 @@
   --layout-preview-slide: 28px;
   --layout-preview-blur: 4px;
   --layout-pages-share: 0.4;
+  --layout-bubble-share: 0.93;
+  --layout-composer-field: 80px;
+  --layout-pin-fade: 48px;
   --layout-zoom-min: 0.05;
   --layout-zoom-max: 4;
   --layout-zoom-fit-max: 0.9;
@@ -163,10 +171,13 @@
   --shadow-dialog: 0 8px 20px 0 var(--color-shadow);
   --opacity-disabled: 0.5;
   --opacity-hidden: 0;
+  --scale-pop: 0.95;
+  --stroke-icon: 1.5;
   --layer-canvas: 0;
+  --layer-band-ground: 1;
   --layer-band: 2;
   --layer-panel: 3;
   --layer-float: 4;
-  --layer-raised: 2;
-  --layer-over: 1;
+  --layer-prompt: 2;
+  --layer-prompt-pinned: 1;
 }

@@ -98,6 +98,7 @@ rounded:
 spacing:
   unit: 4px
   '0-5': 2px
+  '0-75': 3px
   '1': 4px
   '1-5': 6px
   '2': 8px
@@ -125,6 +126,7 @@ spacing:
     control-md: 28px
     control-lg: 32px
     pill: 36px
+    run: 122px
     handle: 16px
     menu: 170px
     usage: 218px
@@ -143,6 +145,9 @@ spacing:
     top-bar: 36px
     mode-band: 56px
     panel-header: 42px
+    project-header: 66.5px
+    section-header: 44px
+    row: 31px
     fit-margin: 48px
     clearance-gap: 12px
     section-floor: 72px
@@ -154,6 +159,9 @@ spacing:
     preview-slide: 28px
     preview-blur: 4px
     pages-share: 0.4
+    bubble-share: 0.93
+    composer-field: 80px
+    pin-fade: 48px
     zoom-min: 0.05
     zoom-max: 4
     zoom-fit-max: 0.9
@@ -199,13 +207,18 @@ extensions:
   opacity:
     disabled: 0.5
     hidden: 0
+  scale:
+    pop: 0.95
+  stroke:
+    icon: 1.5
   layer:
     canvas: 0
+    band-ground: 1
     band: 2
     panel: 3
     float: 4
-    raised: 2
-    over: 1
+    prompt: 2
+    prompt-pinned: 1
   elevation:
     float: 0 4px 10px 0 {colors.shadow}
     dialog: 0 8px 20px 0 {colors.shadow}

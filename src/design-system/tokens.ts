@@ -35,6 +35,7 @@ export const tokens = {
     "13": 52,
     "unit": 4,
     "0-5": 2,
+    "0-75": 3,
     "1-5": 6,
     "2-25": 9,
     "2-5": 10,
@@ -57,6 +58,7 @@ export const tokens = {
     "controlMd": 28,
     "controlLg": 32,
     "pill": 36,
+    "run": 122,
     "handle": 16,
     "menu": 170,
     "usage": 218,
@@ -76,6 +78,9 @@ export const tokens = {
     "topBar": 36,
     "modeBand": 56,
     "panelHeader": 42,
+    "projectHeader": 66.5,
+    "sectionHeader": 44,
+    "row": 31,
     "fitMargin": 48,
     "clearanceGap": 12,
     "sectionFloor": 72,
@@ -87,6 +92,9 @@ export const tokens = {
     "previewSlide": 28,
     "previewBlur": 4,
     "pagesShare": 0.4,
+    "bubbleShare": 0.93,
+    "composerField": 80,
+    "pinFade": 48,
     "zoomMin": 0.05,
     "zoomMax": 4,
     "zoomFitMax": 0.9,
@@ -144,11 +152,18 @@ export const tokens = {
   },
   "layer": {
     "canvas": 0,
+    "bandGround": 1,
     "band": 2,
     "panel": 3,
     "float": 4,
-    "raised": 2,
-    "over": 1
+    "prompt": 2,
+    "promptPinned": 1
+  },
+  "scale": {
+    "pop": 0.95
+  },
+  "stroke": {
+    "icon": 1.5
   }
 } as const;
 

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint . && prettier --check . && node scripts/check-token-usage.mjs",
+    "lint": "eslint . --max-warnings 0 && prettier --check . && node scripts/check-token-usage.mjs",
     "format": "prettier --write .",
     "design:lint": "designmd lint DESIGN.md",
     "tokens:build": "node scripts/build-tokens.mjs",

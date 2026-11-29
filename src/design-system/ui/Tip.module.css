@@ -1,0 +1,43 @@
+.tooltip {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: var(--size-preview);
+  padding: var(--space-0-5) var(--space-1-5);
+  border: var(--size-border) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text-primary);
+  font: var(--font-hint);
+  pointer-events: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--motion-tooltip-enter-duration) var(--motion-tooltip-enter-easing),
+    scale var(--motion-tooltip-enter-duration) var(--motion-tooltip-enter-easing);
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: var(--opacity-hidden);
+  scale: var(--scale-pop);
+}
+
+.tooltip[data-ending-style] {
+  transition-duration: var(--motion-tooltip-exit-duration);
+}
+
+/* A tooltip that follows a neighbour's opens at once, with no entrance. */
+.tooltip[data-instant] {
+  transition: none;
+}
+
+.shortcut {
+  color: var(--color-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    transition: none;
+  }
+}
