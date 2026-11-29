@@ -1,11 +1,12 @@
 'use client';
 
-import { Input } from '@ui-sdk/react/input';
 import { useState } from 'react';
+import { IconButton } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Input } from '@/components/ui/input';
 import type { Artifact } from '@/data';
-import { Icon } from '@/design-system/icons';
-import { IconButton } from '@/design-system/ui/IconButton';
-import styles from './LeftPanel.module.css';
+import { cn } from '@/lib/cn';
+import { LIST, ROW, ROW_NAME, SECTION, SECTION_HEADER_WITH_ACTION, SECTION_TITLE } from './styles';
 
 /** Whether an artifact's name contains the query, ignoring case and surrounding space. */
 export function matchesQuery(name: string, query: string): boolean {
@@ -18,14 +19,14 @@ export function ArtifactsView({ artifacts }: { artifacts: Artifact[] }) {
   const shown = artifacts.filter((artifact) => matchesQuery(artifact.name, query));
 
   return (
-    <section aria-labelledby="artifacts-title" className={styles.section}>
-      <div className={styles.sectionHeader} data-action="">
-        <h2 id="artifacts-title" className={styles.sectionTitle}>
+    <section aria-labelledby="artifacts-title" className={cn(SECTION, 'p-0')}>
+      <div className={SECTION_HEADER_WITH_ACTION}>
+        <h2 id="artifacts-title" className={SECTION_TITLE}>
           Artifacts
         </h2>
         <IconButton label="New artifact" icon="add" size="md" unavailable />
       </div>
-      <div className={styles.search}>
+      <div className="mx-2-5 mt-0 mb-2 flex flex-none items-center gap-1-5 rounded-sm bg-fill-hover px-2 py-1 text-text-tertiary">
         <Icon name="search" size="sm" />
         <Input
           type="search"
@@ -34,22 +35,22 @@ export function ArtifactsView({ artifacts }: { artifacts: Artifact[] }) {
           maxLength={200}
           value={query}
           onValueChange={setQuery}
-          className={styles.searchInput}
+          className="min-w-0 flex-1 text-row"
         />
       </div>
       {shown.length === 0 ? (
-        <p role="status" className={styles.empty}>
+        <p role="status" className="m-0 px-4-5 py-2 text-supporting text-text-secondary">
           {artifacts.length === 0
             ? 'No artifacts. Draw one on the canvas or ask in chat.'
             : `No artifacts match "${query.trim()}".`}
         </p>
       ) : (
-        <ul className={styles.list} aria-label="Artifacts">
+        <ul className={LIST} aria-label="Artifacts">
           {shown.map((artifact) => (
             <li key={artifact.id}>
-              <span className={styles.row}>
+              <span className={ROW}>
                 <Icon name="artifacts" size="sm" />
-                <span className={styles.rowName}>{artifact.name}</span>
+                <span className={ROW_NAME}>{artifact.name}</span>
               </span>
             </li>
           ))}

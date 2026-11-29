@@ -21,9 +21,9 @@
   --ui-overlay: var(--color-scrim);
   --ui-shadow: var(--shadow-float);
   --ui-radius: var(--radius-sm);
-  --ui-spacing: var(--space-unit);
-  --ui-font-size: var(--font-size-body);
-  --ui-line-height: var(--leading-body);
-  --ui-font-sans: var(--font-family);
-  --ui-font-mono: var(--font-family-mono);
+  --ui-spacing: var(--spacing-unit);
+  --ui-font-size: var(--text-body);
+  --ui-line-height: var(--text-body--line-height);
+  --ui-font-sans: var(--font-sans);
+  --ui-font-mono: var(--font-mono);
 }

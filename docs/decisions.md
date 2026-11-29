@@ -23,11 +23,12 @@ components. Its only theming model is the optional `@ui-sdk/core/web.css`
 stylesheet, driven by about twenty `--ui-*` custom properties (colours, radius,
 spacing unit, font). It has no token pipeline, no theme object and no variants.
 
-Chosen: `DESIGN.md` is the token source. A generator writes CSS custom
-properties from it, and `theme.css` maps them onto every `--ui-*` token, which
-is how UI SDK's docs say to theme it. Values `web.css` has no token for (type
+Chosen: `DESIGN.md` is the token source. A generator writes the Tailwind theme
+from it, and `theme.css` maps its values onto every `--ui-*` token, which is
+how UI SDK's docs say to theme it. Values `web.css` has no token for (type
 levels, layout sizes, motion) are tokens generated from `DESIGN.md` and used by
-the components' own styles, which sit above `web.css` in the cascade.
+the components' Tailwind classes, which sit above `web.css` in the cascade
+(decision 11).
 
 ## 3. Visual tests run on Windows
 
@@ -113,3 +114,84 @@ rest.
 In Onlook the Tips pill opens a guided tour, which is out of scope. Here it
 opens the list of keyboard shortcuts, which is real and useful, and is also
 reachable from Help and with `mod+/`.
+
+## 11. Tailwind classes, not CSS Modules
+
+The first version styled components with CSS Modules: one stylesheet per
+feature, token custom properties only. UI SDK's documentation supports both
+("you style them with your app's CSS or with Tailwind CSS"), so neither is the
+recommended one. The owner asked for Tailwind: styles are read in the
+component, in one file, and the `data-*:` variants are how UI SDK's own
+examples style state.
+
+Chosen: Tailwind CSS 4. The requirement that a non-token value is a defect is
+kept, and is stricter than before:
+
+- `tokens.css`, generated from `DESIGN.md`, is the Tailwind theme and begins
+  with `--*: initial`, so Tailwind's default palette, spacing scale and type
+  scale do not exist. A class such as `p-5` or `bg-red-500` generates nothing.
+- `scripts/check-classes.mjs` loads the real Tailwind setup and fails on any
+  class that generates nothing, on a literal in an arbitrary value
+  (`w-[37px]`), and on a utility with a number built in (`border`, `z-10`).
+
+Cost: classes that take a token variable are long
+(`border-(length:--spacing-border)`), and layouts that depend on the canvas
+zoom need `calc()` in arbitrary values. The rewrite was checked by recording
+the computed style of every element in 14 states and 30 hover states before
+and after (`scripts/dev/style-snapshot.mjs`, `style-diff.mjs`), and by the
+visual tests.
+
+Three things changed on purpose, all invisible at rest: every quiet control
+now shares the 100ms state-change transition (the Add, Model and usage
+buttons had none); the search field, the mode switch and the branch button
+lost a corner radius that nothing painted; and UI SDK's stylesheet delays a
+button's transitions by 0.3s for its pending state, which the old `transition`
+shorthand happened to reset and the `motion-*` utilities now reset on purpose.
+
+## 12. UI SDK is imported in one folder
+
+Features imported UI SDK parts directly and styled them where they were used,
+so there was no one place that said which components the app has, and a second
+dialog would have repeated the first one's styling.
+
+Chosen: `src/components/ui` holds one file per UI SDK component, exporting
+styled parts under UI SDK's own names, and is the only place `@ui-sdk/*` may be
+imported (ESLint). This is UI SDK's "Wrap the Parts" pattern. Parts that only
+hold state are re-exported as they are. The hooks and the primitive API are
+re-exported from `shortcuts.ts`, `primitive.ts` and `agent.ts` so the rule has
+no exceptions.
+
+Feature folders stay. `ChatPanel`, `Canvas` and `Rail` are regions with their
+own stores and rules, not reusable components, and mixing them with `Button`
+would make both harder to find.
+
+## 13. The focus ring is for keyboard navigation only
+
+Browsers match `:focus-visible` on a clicked button as soon as any key is
+pressed. In an editor driven by single-key shortcuts that put a ring on a tool
+the person had only clicked.
+
+Chosen: the ring is tied to how focus is being moved, not to the browser's
+heuristic. `src/lib/focus-modality.ts` marks the root element as `keyboard`
+when Tab, an arrow key, Home, End or a page key is pressed, and as `pointer`
+on a press of the pointer; the global ring and the `focus-ring:` variant
+require the keyboard mark. Text fields never show the ring. A canvas tool
+chosen with the pointer hands focus back to the canvas.
+
+Focus indication is not removed: every control still shows the ring when it is
+reached with Tab, which the end-to-end tests check. Removing it would have
+made the editor unusable from the keyboard.
+
+Also changed: UI SDK's stylesheet adds a box shadow to a focused resize
+handle. The handles now show focus with the ring and their line only.
+
+## 14. "One is always chosen" is a ToggleGroup
+
+The tools and the rail's views were separate controlled `Toggle`s that ignored
+a press on the one already chosen. UI SDK reports that in development: a
+controlled value was asked to change and did not.
+
+Chosen: `ToggleGroup` with `deselectable={false}`, which is the documented way
+to say one stays pressed. A frame is still a lone `Toggle`, and refuses to be
+unpressed with `details.cancel()`. The arrow keys now move between the two
+rail views, as they do in any toggle group.

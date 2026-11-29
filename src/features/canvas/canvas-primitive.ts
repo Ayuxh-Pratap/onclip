@@ -4,7 +4,7 @@ import {
   live,
   type Viewport,
   type ViewportReason,
-} from '@ui-sdk/core';
+} from '@/components/ui/primitive';
 import { ZOOM_BOUNDS } from './camera';
 
 /** How far one zoom step goes, as a factor. */

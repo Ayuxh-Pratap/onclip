@@ -1,6 +1,13 @@
 /* GENERATED from DESIGN.md by scripts/build-tokens.mjs. Do not edit. */
-:root {
-  /* colours */
+
+/*
+ * The Tailwind theme. `--*: initial` removes every Tailwind default, so the only colours,
+ * sizes, radii, type levels and shadows a class can name are the ones DESIGN.md defines.
+ */
+@theme static {
+  --*: initial;
+
+  /* colours: bg-panel, text-text-primary, border-border */
   --color-primary: #00deba;
   --color-on-primary: #000000;
   --color-ground: #262626;
@@ -26,121 +33,129 @@
   --color-shadow: rgb(0 0 0 / 0.5);
   --color-danger: #ff8ba7;
 
-  /* typography */
-  --font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-body: 400 13px/20px var(--font-family);
-  --font-size-body: 13px;
-  --leading-body: 20px;
-  --font-body-strong: 500 13px/20px var(--font-family);
-  --font-size-body-strong: 13px;
-  --leading-body-strong: 20px;
-  --font-composer: 400 13px/22px var(--font-family);
-  --font-size-composer: 13px;
-  --leading-composer: 22px;
-  --font-supporting: 400 12px/20px var(--font-family);
-  --font-size-supporting: 12px;
-  --leading-supporting: 20px;
-  --font-row: 400 12px/15px var(--font-family);
-  --font-size-row: 12px;
-  --leading-row: 15px;
-  --font-label: 500 12px/15px var(--font-family);
-  --font-size-label: 12px;
-  --leading-label: 15px;
-  --font-hint: 400 12px/18px var(--font-family);
-  --font-size-hint: 12px;
-  --leading-hint: 18px;
-  --font-caption: 400 10px/12px var(--font-family);
-  --font-size-caption: 10px;
-  --leading-caption: 12px;
-  --font-key: 500 10px/16px var(--font-family);
-  --font-size-key: 10px;
-  --leading-key: 16px;
-  --font-preview-title: 400 14px/17px var(--font-family);
-  --font-size-preview-title: 14px;
-  --leading-preview-title: 17px;
-  --font-code: 400 12px/20px var(--font-family-mono);
-  --font-size-code: 12px;
-  --leading-code: 20px;
+  /* typography: font-sans, and text-body for size, line height and weight */
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 13px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 500;
+  --text-composer: 13px;
+  --text-composer--line-height: 22px;
+  --text-composer--font-weight: 400;
+  --text-supporting: 12px;
+  --text-supporting--line-height: 20px;
+  --text-supporting--font-weight: 400;
+  --text-row: 12px;
+  --text-row--line-height: 15px;
+  --text-row--font-weight: 400;
+  --text-label: 12px;
+  --text-label--line-height: 15px;
+  --text-label--font-weight: 500;
+  --text-hint: 12px;
+  --text-hint--line-height: 18px;
+  --text-hint--font-weight: 400;
+  --text-caption: 10px;
+  --text-caption--line-height: 12px;
+  --text-caption--font-weight: 400;
+  --text-key: 10px;
+  --text-key--line-height: 16px;
+  --text-key--font-weight: 500;
+  --text-preview-title: 14px;
+  --text-preview-title--line-height: 17px;
+  --text-preview-title--font-weight: 400;
+  --text-code: 12px;
+  --text-code--line-height: 20px;
+  --text-code--font-weight: 400;
 
-  /* shape */
+  /* shape: rounded-md */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 18px;
   --radius-full: 9999px;
 
-  /* spacing, sizes and layout */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-13: 52px;
-  --space-unit: 4px;
-  --space-0-5: 2px;
-  --space-0-75: 3px;
-  --space-1-5: 6px;
-  --space-2-25: 9px;
-  --space-2-5: 10px;
-  --space-3-5: 14px;
-  --space-4-5: 18px;
-  --size-hairline: 0.5px;
-  --size-border: 1px;
-  --size-ring: 1.75px;
-  --size-rule: 2px;
-  --size-bar: 3px;
-  --size-dot: 6px;
-  --size-icon-xs: 13px;
-  --size-icon-sm: 14px;
-  --size-icon-md: 16px;
-  --size-icon-lg: 18px;
-  --size-icon-xl: 20px;
-  --size-control-sm: 24px;
-  --size-control-md: 28px;
-  --size-control-lg: 32px;
-  --size-pill: 36px;
-  --size-run: 122px;
-  --size-handle: 16px;
-  --size-menu: 170px;
-  --size-usage: 218px;
-  --size-preview: 264px;
-  --size-preview-art-width: 112px;
-  --size-preview-art-height: 80px;
-  --size-preview-rise: 6px;
-  --layout-rail: 60px;
-  --layout-sidebar: 259px;
-  --layout-sidebar-min: 200px;
-  --layout-sidebar-max: 480px;
-  --layout-chat: 307px;
-  --layout-chat-min: 280px;
-  --layout-chat-max: 800px;
-  --layout-top-bar: 36px;
-  --layout-mode-band: 56px;
-  --layout-panel-header: 42px;
-  --layout-project-header: 66.5px;
-  --layout-section-header: 44px;
-  --layout-row: 31px;
-  --layout-fit-margin: 48px;
-  --layout-clearance-gap: 12px;
-  --layout-section-floor: 72px;
-  --layout-toolbar-inset: 16px;
-  --layout-pin-top: 8px;
-  --layout-pin-gap: 8px;
-  --layout-pin-ramp: 40px;
-  --layout-frame-title-gap: 8px;
-  --layout-preview-slide: 28px;
-  --layout-preview-blur: 4px;
+  /* spacing, sizes and layout share one scale: p-2, size-icon-md, w-rail */
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-13: 52px;
+  --spacing-unit: 4px;
+  --spacing-0-5: 2px;
+  --spacing-0-75: 3px;
+  --spacing-1-5: 6px;
+  --spacing-2-25: 9px;
+  --spacing-2-5: 10px;
+  --spacing-3-5: 14px;
+  --spacing-4-5: 18px;
+  --spacing-hairline: 0.5px;
+  --spacing-border: 1px;
+  --spacing-ring: 1.75px;
+  --spacing-rule: 2px;
+  --spacing-bar: 3px;
+  --spacing-dot: 6px;
+  --spacing-icon-xs: 13px;
+  --spacing-icon-sm: 14px;
+  --spacing-icon-md: 16px;
+  --spacing-icon-lg: 18px;
+  --spacing-icon-xl: 20px;
+  --spacing-control-sm: 24px;
+  --spacing-control-md: 28px;
+  --spacing-control-lg: 32px;
+  --spacing-pill: 36px;
+  --spacing-run: 122px;
+  --spacing-handle: 16px;
+  --spacing-menu: 170px;
+  --spacing-usage: 218px;
+  --spacing-preview: 264px;
+  --spacing-preview-art-width: 112px;
+  --spacing-preview-art-height: 80px;
+  --spacing-preview-rise: 6px;
+  --spacing-rail: 60px;
+  --spacing-sidebar: 259px;
+  --spacing-sidebar-min: 200px;
+  --spacing-sidebar-max: 480px;
+  --spacing-chat: 307px;
+  --spacing-chat-min: 280px;
+  --spacing-chat-max: 800px;
+  --spacing-top-bar: 36px;
+  --spacing-mode-band: 56px;
+  --spacing-panel-header: 42px;
+  --spacing-project-header: 66.5px;
+  --spacing-section-header: 44px;
+  --spacing-row: 31px;
+  --spacing-fit-margin: 48px;
+  --spacing-clearance-gap: 12px;
+  --spacing-section-floor: 72px;
+  --spacing-toolbar-inset: 16px;
+  --spacing-pin-top: 8px;
+  --spacing-pin-gap: 8px;
+  --spacing-pin-ramp: 40px;
+  --spacing-frame-title-gap: 8px;
+  --spacing-preview-slide: 28px;
+  --spacing-preview-blur: 4px;
+  --spacing-composer-field: 80px;
+  --spacing-pin-fade: 48px;
+
+  /* elevation: shadow-float */
+  --shadow-float: 0 4px 10px 0 var(--color-shadow);
+  --shadow-dialog: 0 8px 20px 0 var(--color-shadow);
+}
+
+:root {
   --layout-pages-share: 0.4;
   --layout-bubble-share: 0.93;
-  --layout-composer-field: 80px;
-  --layout-pin-fade: 48px;
   --layout-zoom-min: 0.05;
   --layout-zoom-max: 4;
   --layout-zoom-fit-max: 0.9;
   --layout-frame-title-min-zoom: 0.18;
 
-  /* motion */
+  /* motion: use the motion-* utilities below */
   --motion-state-change-duration: 100ms;
   --motion-state-change-delay: 0ms;
   --motion-state-change-easing: ease-out;
@@ -166,9 +181,7 @@
   --motion-preview-reset-delay: 600ms;
   --motion-preview-reset-easing: linear;
 
-  /* elevation, opacity and stacking */
-  --shadow-float: 0 4px 10px 0 var(--color-shadow);
-  --shadow-dialog: 0 8px 20px 0 var(--color-shadow);
+  /* opacity, scale, stroke and stacking: opacity-(--opacity-disabled), z-(--layer-panel) */
   --opacity-disabled: 0.5;
   --opacity-hidden: 0;
   --scale-pop: 0.95;
@@ -180,4 +193,68 @@
   --layer-float: 4;
   --layer-prompt: 2;
   --layer-prompt-pinned: 1;
+}
+
+@utility motion-state-change {
+  --tw-duration: var(--motion-state-change-duration);
+  --tw-ease: var(--motion-state-change-easing);
+  transition-duration: var(--motion-state-change-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-state-change-easing);
+}
+
+@utility motion-tooltip-enter {
+  --tw-duration: var(--motion-tooltip-enter-duration);
+  --tw-ease: var(--motion-tooltip-enter-easing);
+  transition-duration: var(--motion-tooltip-enter-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-tooltip-enter-easing);
+}
+
+@utility motion-tooltip-exit {
+  --tw-duration: var(--motion-tooltip-exit-duration);
+  --tw-ease: var(--motion-tooltip-exit-easing);
+  transition-duration: var(--motion-tooltip-exit-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-tooltip-exit-easing);
+}
+
+@utility motion-tooltip-warm {
+  --tw-duration: var(--motion-tooltip-warm-duration);
+  --tw-ease: var(--motion-tooltip-warm-easing);
+  transition-duration: var(--motion-tooltip-warm-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-tooltip-warm-easing);
+}
+
+@utility motion-surface-enter {
+  --tw-duration: var(--motion-surface-enter-duration);
+  --tw-ease: var(--motion-surface-enter-easing);
+  transition-duration: var(--motion-surface-enter-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-surface-enter-easing);
+}
+
+@utility motion-surface-exit {
+  --tw-duration: var(--motion-surface-exit-duration);
+  --tw-ease: var(--motion-surface-exit-easing);
+  transition-duration: var(--motion-surface-exit-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-surface-exit-easing);
+}
+
+@utility motion-preview-close {
+  --tw-duration: var(--motion-preview-close-duration);
+  --tw-ease: var(--motion-preview-close-easing);
+  transition-duration: var(--motion-preview-close-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-preview-close-easing);
+}
+
+@utility motion-preview-reset {
+  --tw-duration: var(--motion-preview-reset-duration);
+  --tw-ease: var(--motion-preview-reset-easing);
+  transition-duration: var(--motion-preview-reset-duration);
+  transition-delay: 0s;
+  transition-timing-function: var(--motion-preview-reset-easing);
 }

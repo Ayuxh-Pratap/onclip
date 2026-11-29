@@ -1,21 +1,34 @@
 'use client';
 
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   createResizableController,
   Resizable,
   ResizableHandle,
   ResizablePanel,
-} from '@ui-sdk/react/resizable';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+} from '@/components/ui/resizable';
 import { tokens } from '@/design-system/tokens';
+import { cn } from '@/lib/cn';
 import { toShare } from '@/lib/share';
 import { useEditor, useEditorStoreApi } from './EditorStoreProvider';
 import { PANEL_LIMITS, panelMax } from './panels';
-import styles from './SidePanels.module.css';
 import { useSwitchClearance } from './useSwitchClearance';
 
 const RAIL = tokens.layout.rail;
 const px = (value: number): `${number}px` => `${value}px`;
+
+/** A panel takes the pointer; the group it sits in lets it through to the canvas. */
+const PANEL = 'pointer-events-auto flex min-w-0 overflow-hidden';
+
+/** A line with no width of its own, shown while it is hovered, dragged or focused. */
+const HANDLE = cn(
+  'pointer-events-auto w-0',
+  'before:inset-x-[calc(-0.5*var(--spacing-handle))] before:inset-y-0',
+  'after:inset-x-[calc(-0.5*var(--spacing-rule))] after:inset-y-0 after:bg-transparent',
+  'after:transition-[background-color]',
+  'data-hovering:after:bg-text-tertiary data-dragging:after:bg-text-tertiary',
+  'focus-ring:after:bg-text-tertiary',
+);
 
 interface SidePanelsProps {
   /** The rail and the left panel. */
@@ -79,7 +92,8 @@ export function SidePanels({ start, end }: SidePanelsProps) {
       ref={group}
       aria-label="Side panels"
       controller={controller}
-      className={styles.group}
+      // Laid over the canvas: only the panels and their handles take the pointer.
+      className="pointer-events-none absolute inset-0 z-(--layer-panel) overflow-visible"
       data-hidden={hidden ? '' : undefined}
       onLayoutChange={(layout, details) => {
         if (details.reason !== 'drag' && details.reason !== 'step-key') return;
@@ -93,7 +107,7 @@ export function SidePanels({ start, end }: SidePanelsProps) {
     >
       <ResizablePanel
         id="side-start"
-        className={styles.start}
+        className={cn(PANEL, hidden && 'hidden')}
         defaultSize={px(RAIL + sidebar)}
         minSize={px(RAIL + PANEL_LIMITS.sidebar.min)}
         maxSize={px(RAIL + sidebarMax)}
@@ -101,12 +115,12 @@ export function SidePanels({ start, end }: SidePanelsProps) {
       >
         {start}
       </ResizablePanel>
-      <ResizableHandle aria-label="Resize sidebar" className={styles.handle} />
-      <ResizablePanel id="side-gap" className={styles.gap} />
-      <ResizableHandle aria-label="Resize chat" className={styles.handle} />
+      <ResizableHandle aria-label="Resize sidebar" className={cn(HANDLE, hidden && 'hidden')} />
+      <ResizablePanel id="side-gap" className="pointer-events-none" />
+      <ResizableHandle aria-label="Resize chat" className={cn(HANDLE, hidden && 'hidden')} />
       <ResizablePanel
         id="side-end"
-        className={styles.end}
+        className={cn(PANEL, hidden && 'hidden')}
         defaultSize={px(chat)}
         minSize={px(PANEL_LIMITS.chat.min)}
         maxSize={px(chatMax)}

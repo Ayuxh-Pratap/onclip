@@ -32,18 +32,19 @@ npm run verify
 ```
 
 `verify` runs, in order: the type check, lint (ESLint, Prettier, and the token
-check), the `DESIGN.md` lint, the unit and component tests, a production build,
+and class checks), the `DESIGN.md` lint, the unit and component tests, a production build,
 and the end-to-end and visual tests against that build. CI
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same command.
 
-| Command               | What it runs                                                               |
-| --------------------- | -------------------------------------------------------------------------- |
-| `npm run typecheck`   | `tsc` in strict mode                                                       |
-| `npm run lint`        | ESLint with no warnings allowed, Prettier, `scripts/check-token-usage.mjs` |
-| `npm run design:lint` | The design.md linter on `DESIGN.md`                                        |
-| `npm run test:unit`   | Vitest: unit and component tests                                           |
-| `npm run test:e2e`    | A production build, then Playwright: end-to-end and visual                 |
-| `npm run test:watch`  | Vitest in watch mode                                                       |
+| Command                 | What it runs                                                                |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `npm run typecheck`     | `tsc` in strict mode                                                        |
+| `npm run lint`          | ESLint with no warnings allowed, Prettier, the token check, the class check |
+| `npm run classes:check` | Every Tailwind class exists and is made of `DESIGN.md` tokens               |
+| `npm run design:lint`   | The design.md linter on `DESIGN.md`                                         |
+| `npm run test:unit`     | Vitest: unit and component tests                                            |
+| `npm run test:e2e`      | A production build, then Playwright: end-to-end and visual                  |
+| `npm run test:watch`    | Vitest in watch mode                                                        |
 
 ## What works
 
@@ -87,6 +88,10 @@ Every behaviour below is real state in typed React code and has tests.
   it does; it follows the pointer between controls on the spring and closes
   140ms after the pointer leaves. A press dismisses it.
 - **Keyboard shortcuts list.** Tips, Help > Keyboard shortcuts, or `Ctrl+/`.
+- **Focus.** The focus ring appears only while you move focus with Tab or the
+  arrow keys. A click leaves no ring, and neither does a shortcut pressed after
+  a click; text fields never show one. Choosing a canvas tool with the pointer
+  returns focus to the canvas.
 - **Reduced motion.** With `prefers-reduced-motion`, springs and entrances land
   in one frame.
 
@@ -156,30 +161,43 @@ scripts/                     token generator, token check, dev aids
   the client talks to the same interface through `DataSourceProvider`.
 - **UI SDK.** Interactive parts are [UI SDK](https://ui-sdk.dev) components and
   behaviours: `Resizable`, `Menu`, `Tooltip`, `Popover`, `Dialog`,
-  `SegmentedControl`, `Toolbar`, `Toggle`, `Button`, `Textarea`, `Input`,
-  `ScrollArea`, `Meter`, `Separator`, `useShortcut`, and `createViewport` for
-  the canvas. They are styled from `data-slot` and state attributes.
+  `SegmentedControl`, `Toolbar`, `Toggle` and `ToggleGroup`, `Button`,
+  `Textarea`, `Input`, `ScrollArea`, `Meter`, `Separator`, `useShortcut`, and
+  `createViewport` for the canvas. Each is wrapped once, with its styling, in
+  [src/components/ui](src/components/ui), which is the only folder that imports
+  UI SDK; features import the wrappers.
+- **Styling.** Tailwind CSS classes in the components. The Tailwind theme is
+  generated from `DESIGN.md` and has no defaults, so a class can only name a
+  token.
   [docs/provenance.md](docs/provenance.md) lists which behaviour comes from
   UI SDK and which is ported from Onlook.
 
 ## Design system
 
 ```
-DESIGN.md  →  tokens.css + tokens.ts  →  theme.css  →  base components  →  features
+DESIGN.md  →  tokens.css (Tailwind theme) + tokens.ts  →  components/ui  →  features
 ```
+
+[AGENTS.md](AGENTS.md) is the working rulebook: the layers, how to add a UI
+SDK component, how to style, how focus works. Read it before changing `src/`.
 
 1. [DESIGN.md](DESIGN.md) is the source of truth, in Google's
    [design.md](https://github.com/google-labs-code/design.md) format: tokens in
    YAML front matter, rationale in prose. `npm run design:lint` validates it.
 2. `npm run tokens:build` parses it with the linter's own parser and writes
-   [src/design-system/tokens.css](src/design-system/tokens.css) (custom
-   properties) and `tokens.ts` (the numbers behaviour code needs). A unit test
-   fails if the committed files are not what `DESIGN.md` generates.
+   [src/design-system/tokens.css](src/design-system/tokens.css) (the Tailwind
+   theme, with every Tailwind default removed) and `tokens.ts` (the numbers
+   behaviour code needs). A unit test fails if the committed files are not what
+   `DESIGN.md` generates.
 3. [src/design-system/theme.css](src/design-system/theme.css) sets every
    `--ui-*` token of UI SDK's stylesheet from a generated token. A unit test
    fails if one is missing or is a literal.
-4. Components use tokens only. `npm run lint` fails on a literal colour, length
-   or duration in any stylesheet, and on a colour literal in any component.
+4. [src/components/ui](src/components/ui) wraps each UI SDK component with
+   Tailwind classes; features compose those.
+5. Components use tokens only. `npm run lint` fails on a class that does not
+   exist or carries a value of its own (`p-5`, `w-[37px]`, `z-10`), on a
+   literal colour, length or duration in any stylesheet, on a colour literal in
+   any component, and on an import of UI SDK outside `src/components/ui`.
 
 The linter reports no errors and two warnings on `DESIGN.md`, both expected:
 timestamps are `#606060` on `#060606` (3.2:1, as in the benchmark), and the
@@ -194,8 +212,14 @@ run `npm run tokens:build`, commit both. Never edit `tokens.css` or `tokens.ts`.
 **A new token:** add it to `DESIGN.md` under `colors`, `typography`, `rounded`,
 `spacing` (plain steps, `size.*` for the size of a thing, `layout.*` for the
 frame of the window), `motion`, or `extensions` (shadows, opacity, stacking
-order, the spring). Regenerate. It appears as `--color-…`, `--font-…`,
-`--radius-…`, `--space-…`, `--size-…`, `--layout-…`, `--motion-…`, `--shadow-…`.
+order, the spring). Regenerate. It appears as a class: `bg-<colour>`,
+`text-<type level>`, `rounded-<radius>`, `shadow-<name>`, `motion-<name>`, and
+for every length `p-<name>`, `w-<name>`, `size-<name>` and so on. Opacity and
+stacking order are used as `opacity-(--opacity-<name>)` and
+`z-(--layer-<name>)`.
+
+**A component:** if UI SDK has it, add `src/components/ui/<name>.tsx` (steps in
+[AGENTS.md](AGENTS.md), "Adding a UI SDK component") and use it from a feature.
 
 **Content** (the project, frames, transcript, models): edit
 [src/data/memory/seed.ts](src/data/memory/seed.ts).
@@ -211,7 +235,7 @@ the feature's folder with a test next to it: change the test first.
 **A keyboard shortcut:** [src/features/editor/shortcuts.ts](src/features/editor/shortcuts.ts)
 for the keys and description, `EditorShortcuts.tsx` for what it does.
 
-**An icon:** [src/design-system/icons/index.tsx](src/design-system/icons/index.tsx).
+**An icon:** [src/components/ui/icon.tsx](src/components/ui/icon.tsx).
 The logo placeholder is `Mark` in the same file.
 
 **A route:** add a folder under `src/app/` as usual in the App Router. The
@@ -222,17 +246,17 @@ renders `EditorShell`.
 
 Tests are written before the code they cover.
 
-| Layer      | Where                                                | What it proves                                                                                         |
-| ---------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Static     | `tsc`, ESLint, Prettier, design.md lint, token check | Types hold; no literal values; `DESIGN.md` is valid                                                    |
-| Unit       | `src/**/*.test.ts`, `scripts/*.test.ts`              | Each pure rule, with the numbers from Onlook's source; the stores; the data layer; the token generator |
-| Component  | `src/**/*.test.tsx` (jsdom)                          | Roles, names, keyboard, focus and callbacks; an agent can find and drive every control                 |
-| End to end | `tests/e2e` (Chromium, production build)             | Every behaviour listed above, in a real browser                                                        |
-| Visual     | `tests/visual` (Chromium, production build)          | The app against the benchmark screenshots                                                              |
+| Layer      | Where                                                           | What it proves                                                                                         |
+| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Static     | `tsc`, ESLint, Prettier, design.md lint, token and class checks | Types hold; imports follow the layers; every class exists and is made of tokens; `DESIGN.md` is valid  |
+| Unit       | `src/**/*.test.ts`, `scripts/*.test.ts`                         | Each pure rule, with the numbers from Onlook's source; the stores; the data layer; the token generator |
+| Component  | `src/**/*.test.tsx` (jsdom)                                     | Roles, names, keyboard, focus and callbacks; an agent can find and drive every control                 |
+| End to end | `tests/e2e` (Chromium, production build)                        | Every behaviour listed above, in a real browser                                                        |
+| Visual     | `tests/visual` (Chromium, production build)                     | The app against the benchmark screenshots                                                              |
 
-Counts at the time of writing: 243 unit and component tests in 20
-files, 84 end-to-end tests, 4 visual tests. `node scripts/dev/mutate.mjs` breaks 14 rules
-one at a time and checks that a test fails each time (14 of 14).
+Counts at the time of writing: 283 unit and component tests in 23
+files, 88 end-to-end tests, 4 visual tests. `node scripts/dev/mutate.mjs` breaks 18 rules
+one at a time and checks that a test fails each time (18 of 18).
 
 ### Visual regression
 

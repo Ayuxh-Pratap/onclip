@@ -1,9 +1,8 @@
 'use client';
 
-import { Meter, MeterLabel, MeterValue } from '@ui-sdk/react/meter';
-import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
+import { Meter, MeterLabel, MeterValue } from '@/components/ui/meter';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { tokens } from '@/design-system/tokens';
-import styles from './Chat.module.css';
 import { useChat } from './ChatStoreProvider';
 import { formatUsage } from './format';
 
@@ -17,14 +16,19 @@ export function UsageMeter() {
 
   return (
     <Popover>
-      <PopoverTrigger aria-label="Context and plan usage" className={styles.usage}>
-        <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" className={styles.usageRing}>
-          <circle cx="9" cy="9" r={RADIUS} className={styles.usageTrack} />
+      <PopoverTrigger aria-label="Context and plan usage" size="md" className="mx-0-5">
+        <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" className="size-icon-lg">
           <circle
             cx="9"
             cy="9"
             r={RADIUS}
-            className={styles.usageFill}
+            className="stroke-text-muted stroke-(length:--spacing-rule)"
+          />
+          <circle
+            cx="9"
+            cy="9"
+            r={RADIUS}
+            className="stroke-current stroke-(length:--spacing-rule)"
             strokeDasharray={`${(percent / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
             transform="rotate(-90 9 9)"
           />
@@ -35,11 +39,11 @@ export function UsageMeter() {
         side="top"
         align="end"
         sideOffset={tokens.space['1']}
-        className={styles.usagePanel}
+        className="w-usage"
       >
-        <Meter value={percent} className={styles.usageMeter}>
-          <MeterLabel className={styles.usageLabel}>Context window</MeterLabel>
-          <MeterValue className={styles.usageDetail}>{() => detail}</MeterValue>
+        <Meter value={percent}>
+          <MeterLabel>Context window</MeterLabel>
+          <MeterValue>{() => detail}</MeterValue>
         </Meter>
       </PopoverContent>
     </Popover>

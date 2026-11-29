@@ -1,7 +1,7 @@
 'use client';
 
-import { useShortcut } from '@ui-sdk/react/shortcuts';
 import { useEffect } from 'react';
+import { useShortcut } from '@/components/ui/shortcuts';
 import { watchFocusModality } from '@/lib/focus-modality';
 import { useEditorStoreApi } from './EditorStoreProvider';
 import { SHORTCUTS, type ShortcutId } from './shortcuts';

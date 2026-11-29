@@ -1,10 +1,9 @@
 'use client';
 
-import { Icon } from '@/design-system/icons';
-import { Menu, MenuRow, MenuSurface, MenuTrigger } from '@/design-system/ui/Menu';
-import { Tip } from '@/design-system/ui/Tip';
+import { Icon } from '@/components/ui/icon';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
-import styles from './Rail.module.css';
 
 /** Help. Keyboard shortcuts opens the list; the links have nowhere to go yet and are disabled. */
 export function HelpMenu() {
@@ -16,18 +15,18 @@ export function HelpMenu() {
         if (value === 'shortcuts') setShortcutsOpen(true);
       }}
     >
-      <Tip label="Help" side="right">
-        <MenuTrigger aria-label="Help" className={styles.trigger}>
+      <Tooltip label="Help" side="right">
+        <MenuTrigger aria-label="Help" size="lg">
           <Icon name="help" />
         </MenuTrigger>
-      </Tip>
-      <MenuSurface side="right" align="end" sideOffset={0}>
-        <MenuRow disabled>Help center</MenuRow>
-        <MenuRow disabled>Report an issue</MenuRow>
-        <MenuRow disabled>Request a feature</MenuRow>
-        <MenuRow value="shortcuts">Keyboard shortcuts</MenuRow>
-        <MenuRow disabled>Introduction</MenuRow>
-      </MenuSurface>
+      </Tooltip>
+      <MenuContent side="right" align="end" sideOffset={0}>
+        <MenuItem disabled>Help center</MenuItem>
+        <MenuItem disabled>Report an issue</MenuItem>
+        <MenuItem disabled>Request a feature</MenuItem>
+        <MenuItem value="shortcuts">Keyboard shortcuts</MenuItem>
+        <MenuItem disabled>Introduction</MenuItem>
+      </MenuContent>
     </Menu>
   );
 }

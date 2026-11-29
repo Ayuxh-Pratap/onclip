@@ -1,21 +1,40 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { Button, IconButton } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import {
   createResizableController,
   Resizable,
   ResizableHandle,
   ResizablePanel,
-} from '@ui-sdk/react/resizable';
-import { Button } from '@ui-sdk/react/button';
-import { Toggle } from '@ui-sdk/react/toggle';
-import { useEffect, useRef, useState } from 'react';
+} from '@/components/ui/resizable';
+import { Toggle } from '@/components/ui/toggle';
 import type { CanvasFrame, Page } from '@/data';
-import { Icon } from '@/design-system/icons';
-import { IconButton } from '@/design-system/ui/IconButton';
 import { useEditor, useEditorStoreApi } from '@/features/editor/EditorStoreProvider';
+import { cn } from '@/lib/cn';
 import { toShare } from '@/lib/share';
-import styles from './LeftPanel.module.css';
 import { pagesContentHeight, pagesHeight, SECTION_FLOOR } from './page-split';
+import {
+  LIST,
+  ROW,
+  ROW_NAME,
+  SECTION,
+  SECTION_HEADER,
+  SECTION_HEADER_WITH_ACTION,
+  SECTION_TITLE,
+} from './styles';
+
+/**
+ * The line between Pages and Designs: no height of its own, a wider hit area. A border, not a
+ * background: at a half-pixel position a border snaps to the pixel grid.
+ */
+const SPLIT = cn(
+  'h-0 after:inset-x-0 after:top-0',
+  'after:border-t-(length:--spacing-border) after:border-border after:transition-[border-color]',
+  'data-hovering:after:border-text-tertiary data-dragging:after:border-text-tertiary',
+  'focus-ring:after:border-text-tertiary',
+);
 
 const px = (value: number): `${number}px` => `${value}px`;
 
@@ -73,7 +92,7 @@ export function Sections({ pages, frames }: SectionsProps) {
       aria-label="Pages and designs"
       orientation="vertical"
       controller={controller}
-      className={styles.sections}
+      className="flex-1"
       onLayoutChange={(layout, details) => {
         if (details.reason !== 'drag' && details.reason !== 'step-key') return;
         const total = group.current?.getBoundingClientRect().height ?? 0;
@@ -84,53 +103,50 @@ export function Sections({ pages, frames }: SectionsProps) {
     >
       <ResizablePanel
         id="pages"
-        className={styles.section}
+        className={SECTION}
         defaultSize={px(content)}
         minSize={px(SECTION_FLOOR)}
         render={<section aria-labelledby="pages-title" />}
       >
-        <div className={styles.sectionHeader} data-action="">
-          <h2 id="pages-title" className={styles.sectionTitle}>
+        <div className={SECTION_HEADER_WITH_ACTION}>
+          <h2 id="pages-title" className={SECTION_TITLE}>
             Pages
           </h2>
           <IconButton label="New page" icon="add" size="md" iconSize="md" unavailable />
         </div>
-        <ul className={styles.list}>
+        <ul className={LIST}>
           {pages.map((page) => (
             <li key={page.id}>
-              <Button
-                className={styles.row}
-                aria-current={page.id === currentPageId ? 'page' : undefined}
-              >
-                <span className={styles.rowName}>{page.name}</span>
+              <Button className={ROW} aria-current={page.id === currentPageId ? 'page' : undefined}>
+                <span className={ROW_NAME}>{page.name}</span>
               </Button>
             </li>
           ))}
         </ul>
       </ResizablePanel>
-      <ResizableHandle aria-label="Resize pages and designs" className={styles.split} />
+      <ResizableHandle aria-label="Resize pages and designs" className={SPLIT} />
       <ResizablePanel
         id="designs"
-        className={styles.section}
+        className={SECTION}
         minSize={px(SECTION_FLOOR)}
         render={<section aria-labelledby="designs-title" />}
       >
-        <div className={styles.sectionHeader}>
-          <h2 id="designs-title" className={styles.sectionTitle}>
+        <div className={SECTION_HEADER}>
+          <h2 id="designs-title" className={SECTION_TITLE}>
             Designs
           </h2>
         </div>
-        <ul className={styles.list} data-long="">
+        <ul className={cn(LIST, 'pb-13')}>
           {designs.map((frame) => (
             <li key={frame.id}>
               <Toggle
-                className={styles.row}
+                className={ROW}
                 title={frame.name}
                 pressed={frame.id === selectedFrameId}
                 onPressedChange={(pressed) => selectFrame(pressed ? frame.id : null)}
               >
                 <Icon name="browser" size="sm" />
-                <span className={styles.rowName}>{frame.name}</span>
+                <span className={ROW_NAME}>{frame.name}</span>
               </Toggle>
             </li>
           ))}

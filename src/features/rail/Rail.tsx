@@ -1,13 +1,12 @@
 'use client';
 
-import { Separator } from '@ui-sdk/react/separator';
-import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
-import { Icon, type IconName } from '@/design-system/icons';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Separator } from '@/components/ui/separator';
+import { Toggle, ToggleGroup } from '@/components/ui/toggle';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import type { LeftView } from '@/features/editor/store';
 import { HelpMenu } from './HelpMenu';
 import { LogoMenu } from './LogoMenu';
-import styles from './Rail.module.css';
 
 const VIEWS: readonly { view: LeftView; label: string; icon: IconName }[] = [
   { view: 'files', label: 'Files', icon: 'files' },
@@ -20,15 +19,18 @@ export function Rail() {
   const setLeftView = useEditor((state) => state.setLeftView);
 
   return (
-    <nav aria-label="Panel rail" className={styles.rail}>
-      <div className={styles.head}>
+    <nav
+      aria-label="Panel rail"
+      className="flex w-rail flex-none flex-col items-center gap-2 border-e-(length:--spacing-border) border-border bg-panel pb-4"
+    >
+      <div className="flex flex-col items-center gap-2 pt-2-5">
         <LogoMenu />
-        <Separator className={styles.rule} />
+        <Separator className="w-6" />
       </div>
       <ToggleGroup
         aria-label="Left panel view"
         orientation="vertical"
-        className={styles.views}
+        className="flex flex-col items-stretch gap-1"
         value={[leftView]}
         // One of the two views is always shown: pressing the current one keeps it.
         deselectable={false}
@@ -38,17 +40,20 @@ export function Rail() {
         }}
       >
         {VIEWS.map(({ view, label, icon }) => (
-          <div key={view} className={styles.view}>
-            <Toggle value={view} aria-label={label} className={styles.viewButton}>
+          <div key={view} className="flex flex-col items-center gap-1 py-1">
+            <Toggle value={view} aria-label={label} variant="ghost" size="lg" className="peer">
               <Icon name={icon} />
             </Toggle>
-            <span aria-hidden="true" className={styles.caption}>
+            <span
+              aria-hidden="true"
+              className="text-caption text-text-secondary peer-data-pressed:text-text-primary"
+            >
               {label}
             </span>
           </div>
         ))}
       </ToggleGroup>
-      <div className={styles.foot}>
+      <div className="mt-auto">
         <HelpMenu />
       </div>
     </nav>

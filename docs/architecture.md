@@ -27,11 +27,12 @@ DESIGN.md                    source of truth for every design value
 src/
   app/                       routes only: layout, page, global stylesheet
   design-system/
-    tokens.css               GENERATED from DESIGN.md (never edited by hand)
-    tokens.ts                GENERATED: the numbers behaviour code needs
+    tokens.css               GENERATED from DESIGN.md: the Tailwind theme (never edited by hand)
+    tokens.ts                GENERATED: the numbers behaviour code needs, and the token names
     theme.css                DESIGN.md tokens mapped onto UI SDK's --ui-* tokens
-    ui/                      base components: UI SDK parts + token-only styles
-    icons/                   icon set (Lucide) and the placeholder mark
+  components/
+    ui/                      one file per UI SDK component, styled with Tailwind;
+                             the only place that imports @ui-sdk/*; also the icon set
   features/
     editor/                  the shell: store, regions, shortcuts, layout rules
     rail/                    logo menu, Files / Artifacts, Help
@@ -43,24 +44,30 @@ src/
 tests/
   e2e/                       Playwright: every user-visible behaviour
   visual/                    Playwright: pixel comparison with the benchmark
-scripts/                     token generator, token-usage check
+scripts/                     token generator, token-usage check, class check
 docs/                        this plan, decisions, provenance
 ```
 
 Rules: `app/` holds no logic. A feature folder owns its components, its pure
 logic (`*.ts`, no React, no DOM) and their tests, side by side. Features talk to
-each other only through the editor store and the data layer. Only
-`design-system/` and `features/*/**.module.css` contain CSS, and that CSS may
-only use tokens (enforced by `scripts/check-token-usage.mjs`, run in `lint`).
+each other only through the editor store and the data layer.
+
+Styling is Tailwind classes in the components. The only stylesheets are
+`app/globals.css` and the two in `design-system/`, and they may only use tokens
+(`scripts/check-token-usage.mjs`). Every class must exist and be made of tokens
+(`scripts/check-classes.mjs`). `@ui-sdk/*` is imported only in `components/ui`,
+and `components/ui` imports nothing from `features/` or `data/` (ESLint
+`no-restricted-imports`). All three run in `npm run lint`. The working rules,
+with the steps for adding a component, are in [AGENTS.md](../AGENTS.md).
 
 ## Design-system hierarchy
 
 ```
 DESIGN.md  ──generate──▶  tokens.css + tokens.ts  ──▶  theme.css (--ui-* mapping)
-   (Google design.md        (CSS custom properties)       (UI SDK web.css theme)
+   (Google design.md        (the Tailwind theme)          (UI SDK web.css theme)
     format, linted)                                              │
                                                                  ▼
-                              base components (design-system/ui) ──▶ features ──▶ screen
+                                   components/ui (UI SDK + Tailwind) ──▶ features ──▶ screen
 ```
 
 - `DESIGN.md` follows https://github.com/google-labs-code/design.md and is
@@ -68,13 +75,27 @@ DESIGN.md  ──generate──▶  tokens.css + tokens.ts  ──▶  theme.css
 - `scripts/build-tokens.mjs` parses `DESIGN.md` with the linter's own parser and
   writes `tokens.css` and `tokens.ts`. A unit test regenerates both in memory
   and fails if the committed files differ, so the theme cannot drift.
+- `tokens.css` is a Tailwind `@theme` block that starts with `--*: initial`,
+  which removes every Tailwind default. Colours become `--color-*`, type levels
+  `--text-*` (with line height and weight), radii `--radius-*`, shadows
+  `--shadow-*`, and every length (`spacing.*`, `spacing.size.*`,
+  `spacing.layout.*`) one `--spacing-*` scale. Each `motion.*` token becomes a
+  `motion-<name>` utility. Ratios, opacity, stacking order and the spring have
+  no Tailwind namespace and are plain custom properties, used as
+  `z-(--layer-panel)`.
+- `app/globals.css` layers the styles as UI SDK's documentation asks: the
+  `ui-sdk` layer first, then Tailwind, then `web.css` in Tailwind's `components`
+  layer, so a utility class always wins over UI SDK's defaults.
 - UI SDK ships unstyled behaviours and components plus an optional stylesheet,
   `@ui-sdk/core/web.css`, themed through `--ui-*` custom properties.
   `theme.css` sets every `--ui-*` token from a `DESIGN.md` token. That is UI
   SDK's own theming model; it has no other.
-- Base components compose UI SDK parts (`Menu`, `Tooltip`, `Popover`, `Toggle`,
-  `Radio`, `Toolbar`, `Resizable`, `Button`, `Separator`, `Meter`, `Textarea`,
-  `ScrollArea`) and style them from `data-slot` and state attributes.
+- `components/ui` wraps each UI SDK component the app uses (`Button`, `Toggle`
+  and `ToggleGroup`, `Menu`, `Tooltip`, `Popover`, `Dialog`, `Resizable`,
+  `SegmentedControl`, `Toolbar`, `ScrollArea`, `Input`, `Textarea`, `Meter`,
+  `Separator`) under UI SDK's own part names, with Tailwind classes and the
+  `data-*:` variants for state. Everything pressed shares one set of looks
+  (`components/ui/control.ts`).
 - Behaviours UI SDK ships in its core are used directly: `createViewport`
   (canvas pan and zoom), `createStickToBottom` (transcript follows its end),
   `useShortcut` (keyboard shortcuts).
@@ -137,20 +158,21 @@ wiring next to it. `docs/provenance.md` maps every one to its origin.
 | Toolbar fold                      | `lib/spring.ts`, `canvas/fold.ts` | `canvas/Toolbar.tsx`             |
 | Hide chrome, `d` / `p`            | `editor/shortcuts.ts`             | `editor/EditorShortcuts.tsx`     |
 | Pinned prompt                     | `chat/sticky-plan.ts`             | `chat/useStickyPrompt.ts`        |
-| Tooltip timings                   | tokens (`motion.tooltip-*`)       | `design-system/ui/Tip.tsx`       |
+| Tooltip timings                   | tokens (`motion.tooltip-*`)       | `components/ui/tooltip.tsx`      |
+| Keyboard-only focus ring          | `lib/focus-modality.ts`           | `editor/EditorShortcuts.tsx`     |
 | Toolbar previews                  | `canvas/tool-preview.ts`          | `canvas/ToolPreview.tsx`         |
 | Frame title and ring              | `canvas/camera.ts`                | `canvas/Frame.tsx`               |
 | Pixel widths over shares          | `lib/share.ts`                    | `SidePanels.tsx`, `Sections.tsx` |
 
 ## Test pyramid
 
-| Layer      | Tool                                                       | What it proves                                                        |
-| ---------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
-| Static     | `tsc`, ESLint, Prettier, design.md lint, token-usage check | types hold, no raw values in CSS, `DESIGN.md` is valid                |
-| Unit       | Vitest                                                     | every pure function and reducer, with the numbers from Onlook's rules |
-| Component  | Vitest + Testing Library (jsdom)                           | roles, names, keyboard, focus and callbacks of each component         |
-| End to end | Playwright against the production build                    | every user-visible behaviour in a real browser                        |
-| Visual     | Playwright + pixelmatch                                    | the app matches the benchmark screenshots at three sizes              |
+| Layer      | Tool                                                            | What it proves                                                                                        |
+| ---------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Static     | `tsc`, ESLint, Prettier, design.md lint, token and class checks | types hold, imports follow the layers, every class exists and is made of tokens, `DESIGN.md` is valid |
+| Unit       | Vitest                                                          | every pure function and reducer, with the numbers from Onlook's rules                                 |
+| Component  | Vitest + Testing Library (jsdom)                                | roles, names, keyboard, focus and callbacks of each component                                         |
+| End to end | Playwright against the production build                         | every user-visible behaviour in a real browser                                                        |
+| Visual     | Playwright + pixelmatch                                         | the app matches the benchmark screenshots at three sizes                                              |
 
 Tests are written before the code they cover. `npm run verify` runs every layer
 in order; CI runs the same command.

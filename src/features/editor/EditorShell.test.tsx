@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createAgent } from '@ui-sdk/react/agent';
+import { createAgent } from '@/components/ui/agent';
 import { describe, expect, it } from 'vitest';
 import { createSeedSnapshot } from '@/data/memory/seed';
 import { EditorShell } from './EditorShell';

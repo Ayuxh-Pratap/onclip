@@ -7,14 +7,15 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint . --max-warnings 0 && prettier --check . && node scripts/check-token-usage.mjs",
+    "lint": "eslint . --max-warnings 0 && prettier --check . && node scripts/check-token-usage.mjs && node scripts/check-classes.mjs",
     "format": "prettier --write .",
     "design:lint": "designmd lint DESIGN.md",
     "tokens:build": "node scripts/build-tokens.mjs",
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "next build && playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run design:lint && npm run test:unit && npm run test:e2e"
+    "verify": "npm run typecheck && npm run lint && npm run design:lint && npm run test:unit && npm run test:e2e",
+    "classes:check": "node scripts/check-classes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@google/design.md": "^0.4.0",
     "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -44,6 +46,8 @@
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

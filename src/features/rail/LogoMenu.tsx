@@ -1,21 +1,20 @@
 'use client';
 
-import { Mark } from '@/design-system/icons';
+import { Mark } from '@/components/ui/icon';
 import {
   Menu,
-  MenuRow,
-  MenuRule,
+  MenuItem,
+  MenuSeparator,
   MenuSub,
-  MenuSubRow,
-  MenuSubSurface,
-  MenuSurface,
+  MenuSubTrigger,
+  MenuSubContent,
+  MenuContent,
   MenuTrigger,
-} from '@/design-system/ui/Menu';
-import { Tip } from '@/design-system/ui/Tip';
+} from '@/components/ui/menu';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import type { CanvasCommand } from '@/features/editor/store';
 import { PRODUCT_NAME } from '@/lib/product';
-import styles from './Rail.module.css';
 
 const VIEW_ITEMS: readonly { command: CanvasCommand; label: string }[] = [
   { command: 'zoom-actual', label: 'Actual Size' },
@@ -34,48 +33,48 @@ export function LogoMenu() {
 
   return (
     <Menu onAction={(value) => runCanvasCommand(value as CanvasCommand)}>
-      <Tip label="Main Menu" side="right">
-        <MenuTrigger aria-label={PRODUCT_NAME} className={styles.trigger}>
+      <Tooltip label="Main Menu" side="right">
+        <MenuTrigger aria-label={PRODUCT_NAME} size="lg">
           <Mark />
         </MenuTrigger>
-      </Tip>
-      <MenuSurface side="right" align="start" sideOffset={0}>
-        <MenuRow disabled shortcut="mod+,">
+      </Tooltip>
+      <MenuContent side="right" align="start" sideOffset={0}>
+        <MenuItem disabled shortcut="mod+,">
           Settings
-        </MenuRow>
-        <MenuRow disabled>Check for Updates…</MenuRow>
-        <MenuRule />
+        </MenuItem>
+        <MenuItem disabled>Check for Updates…</MenuItem>
+        <MenuSeparator />
         <MenuSub>
-          <MenuSubRow>File</MenuSubRow>
-          <MenuSubSurface>
-            <MenuRow disabled>New Tab</MenuRow>
-            <MenuRow disabled>Close Tab</MenuRow>
-            <MenuRow disabled>Reopen Closed Tab</MenuRow>
-          </MenuSubSurface>
+          <MenuSubTrigger>File</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem disabled>New Tab</MenuItem>
+            <MenuItem disabled>Close Tab</MenuItem>
+            <MenuItem disabled>Reopen Closed Tab</MenuItem>
+          </MenuSubContent>
         </MenuSub>
         <MenuSub>
-          <MenuSubRow>Edit</MenuSubRow>
-          <MenuSubSurface>
-            <MenuRow disabled>Undo</MenuRow>
-            <MenuRow disabled>Redo</MenuRow>
-          </MenuSubSurface>
+          <MenuSubTrigger>Edit</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem disabled>Undo</MenuItem>
+            <MenuItem disabled>Redo</MenuItem>
+          </MenuSubContent>
         </MenuSub>
         <MenuSub>
-          <MenuSubRow>View</MenuSubRow>
-          <MenuSubSurface>
+          <MenuSubTrigger>View</MenuSubTrigger>
+          <MenuSubContent>
             {VIEW_ITEMS.map(({ command, label }) => (
-              <MenuRow key={command} value={command}>
+              <MenuItem key={command} value={command}>
                 {label}
-              </MenuRow>
+              </MenuItem>
             ))}
-          </MenuSubSurface>
+          </MenuSubContent>
         </MenuSub>
-        <MenuRule />
-        <MenuRow disabled>Reset {PRODUCT_NAME}…</MenuRow>
-        <MenuRow disabled shortcut="mod+q">
+        <MenuSeparator />
+        <MenuItem disabled>Reset {PRODUCT_NAME}…</MenuItem>
+        <MenuItem disabled shortcut="mod+q">
           Quit {PRODUCT_NAME}
-        </MenuRow>
-      </MenuSurface>
+        </MenuItem>
+      </MenuContent>
     </Menu>
   );
 }

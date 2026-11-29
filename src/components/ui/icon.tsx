@@ -26,7 +26,7 @@ import {
   Type,
   type LucideIcon,
 } from 'lucide-react';
-import styles from './icons.module.css';
+import { cn } from '@/lib/cn';
 
 export const icons = {
   add: Plus,
@@ -57,6 +57,16 @@ export const icons = {
 export type IconName = keyof typeof icons;
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
+const SIZE: Record<IconSize, string> = {
+  xs: 'size-icon-xs',
+  sm: 'size-icon-sm',
+  md: 'size-icon-md',
+  lg: 'size-icon-lg',
+  xl: 'size-icon-xl',
+};
+
+const BASE = 'flex-none stroke-(length:--stroke-icon)';
+
 interface IconProps {
   name: IconName;
   size?: IconSize;
@@ -66,13 +76,7 @@ interface IconProps {
 /** Decorative: the control that holds an icon carries the name. */
 export function Icon({ name, size = 'xl', className }: IconProps) {
   const Glyph = icons[name];
-  return (
-    <Glyph
-      aria-hidden="true"
-      focusable="false"
-      className={[styles.icon, styles[size], className].filter(Boolean).join(' ')}
-    />
-  );
+  return <Glyph aria-hidden="true" focusable="false" className={cn(BASE, SIZE[size], className)} />;
 }
 
 /** A neutral placeholder mark. Replace it with the product's own logo. */
@@ -83,7 +87,7 @@ export function Mark({ className }: { className?: string }) {
       focusable="false"
       viewBox="0 0 24 24"
       fill="none"
-      className={[styles.icon, styles.xl, className].filter(Boolean).join(' ')}
+      className={cn(BASE, SIZE.xl, className)}
     >
       <path d="M4 14a8 8 0 0 1 16 0v4h-4v-4a4 4 0 0 0-8 0v4H4z" fill="currentColor" />
     </svg>

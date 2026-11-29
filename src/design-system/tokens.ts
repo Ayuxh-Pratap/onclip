@@ -26,6 +26,74 @@ export const tokens = {
     "shadow": "rgb(0 0 0 / 0.5)",
     "danger": "#ff8ba7"
   },
+  "text": {
+    "body": {
+      "size": 13,
+      "lineHeight": 20,
+      "weight": 400,
+      "mono": false
+    },
+    "bodyStrong": {
+      "size": 13,
+      "lineHeight": 20,
+      "weight": 500,
+      "mono": false
+    },
+    "composer": {
+      "size": 13,
+      "lineHeight": 22,
+      "weight": 400,
+      "mono": false
+    },
+    "supporting": {
+      "size": 12,
+      "lineHeight": 20,
+      "weight": 400,
+      "mono": false
+    },
+    "row": {
+      "size": 12,
+      "lineHeight": 15,
+      "weight": 400,
+      "mono": false
+    },
+    "label": {
+      "size": 12,
+      "lineHeight": 15,
+      "weight": 500,
+      "mono": false
+    },
+    "hint": {
+      "size": 12,
+      "lineHeight": 18,
+      "weight": 400,
+      "mono": false
+    },
+    "caption": {
+      "size": 10,
+      "lineHeight": 12,
+      "weight": 400,
+      "mono": false
+    },
+    "key": {
+      "size": 10,
+      "lineHeight": 16,
+      "weight": 500,
+      "mono": false
+    },
+    "previewTitle": {
+      "size": 14,
+      "lineHeight": 17,
+      "weight": 400,
+      "mono": false
+    },
+    "code": {
+      "size": 12,
+      "lineHeight": 20,
+      "weight": 400,
+      "mono": true
+    }
+  },
   "space": {
     "1": 4,
     "2": 8,
@@ -107,6 +175,10 @@ export const tokens = {
     "lg": 18,
     "full": 9999
   },
+  "shadow": {
+    "float": "0 4px 10px 0 var(--color-shadow)",
+    "dialog": "0 8px 20px 0 var(--color-shadow)"
+  },
   "motion": {
     "stateChange": {
       "duration": 100,
@@ -158,6 +230,123 @@ export const tokens = {
     "float": 4,
     "prompt": 2,
     "promptPinned": 1
+  },
+  "names": {
+    "color": [
+      "primary",
+      "on-primary",
+      "ground",
+      "panel",
+      "scrim",
+      "black",
+      "border",
+      "hairline",
+      "inverse",
+      "on-inverse",
+      "surface-card",
+      "surface-bubble",
+      "surface-raised",
+      "surface-sketch",
+      "text-primary",
+      "text-secondary",
+      "text-tertiary",
+      "text-muted",
+      "fill-hover",
+      "fill-selected",
+      "fill-pressed",
+      "fill-key",
+      "shadow",
+      "danger"
+    ],
+    "text": [
+      "body",
+      "body-strong",
+      "composer",
+      "supporting",
+      "row",
+      "label",
+      "hint",
+      "caption",
+      "key",
+      "preview-title",
+      "code"
+    ],
+    "radius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "full"
+    ],
+    "spacing": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "6",
+      "13",
+      "unit",
+      "0-5",
+      "0-75",
+      "1-5",
+      "2-25",
+      "2-5",
+      "3-5",
+      "4-5",
+      "hairline",
+      "border",
+      "ring",
+      "rule",
+      "bar",
+      "dot",
+      "icon-xs",
+      "icon-sm",
+      "icon-md",
+      "icon-lg",
+      "icon-xl",
+      "control-sm",
+      "control-md",
+      "control-lg",
+      "pill",
+      "run",
+      "handle",
+      "menu",
+      "usage",
+      "preview",
+      "preview-art-width",
+      "preview-art-height",
+      "preview-rise",
+      "rail",
+      "sidebar",
+      "sidebar-min",
+      "sidebar-max",
+      "chat",
+      "chat-min",
+      "chat-max",
+      "top-bar",
+      "mode-band",
+      "panel-header",
+      "project-header",
+      "section-header",
+      "row",
+      "fit-margin",
+      "clearance-gap",
+      "section-floor",
+      "toolbar-inset",
+      "pin-top",
+      "pin-gap",
+      "pin-ramp",
+      "frame-title-gap",
+      "preview-slide",
+      "preview-blur",
+      "composer-field",
+      "pin-fade"
+    ],
+    "shadow": [
+      "float",
+      "dialog"
+    ]
   },
   "scale": {
     "pop": 0.95

@@ -1,9 +1,33 @@
-/* UI SDK adds its behaviour CSS to this layer; declared first so every style here wins. */
+/* UI SDK adds its behaviour CSS to this layer; declared first so everything after it wins. */
 @layer ui-sdk;
 
-@import '@ui-sdk/core/web.css';
+@import 'tailwindcss';
+/* UI SDK's default look, above Tailwind's base styles and below its utilities (UI SDK docs, "Installation"). */
+@import '@ui-sdk/core/web.css' layer(components);
+/* The Tailwind theme, generated from DESIGN.md. */
 @import '../design-system/tokens.css';
+/* UI SDK's --ui-* theme variables, set from the tokens. */
 @import '../design-system/theme.css';
+
+/*
+ * `focus-ring:` styles an element that has focus while the person is moving focus with the
+ * keyboard (src/lib/focus-modality.ts marks the root element). Use it instead of
+ * `focus-visible:`, which browsers also turn on for any key pressed after a click.
+ */
+@custom-variant focus-ring (&:where([data-modality='keyboard'] *):focus-visible);
+
+/* Animations are named here and built from tokens: `animate-rise`. */
+@theme {
+  /* A surface that rises into place as it appears (the preview card of the toolbar). */
+  --animate-rise: rise var(--motion-surface-enter-duration) var(--motion-surface-enter-easing);
+
+  @keyframes rise {
+    from {
+      opacity: var(--opacity-hidden);
+      transform: translateY(var(--spacing-preview-rise));
+    }
+  }
+}
 
 /* Closed UI SDK content rendered on the server stays hidden until hydration (UI SDK docs, "The ui-sdk Layer"). */
 @layer ui-sdk {
@@ -12,38 +36,38 @@
   }
 }
 
-*,
-::before,
-::after {
-  box-sizing: border-box;
-}
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
 
-html,
-body {
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  overflow: hidden;
-  background: var(--color-ground);
-  color: var(--color-text-primary);
-  font: var(--font-body);
-  -webkit-font-smoothing: antialiased;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-surface-raised) transparent;
+  body {
+    overflow: hidden;
+    background: var(--color-ground);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
+    -webkit-font-smoothing: antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-raised) transparent;
+  }
 }
 
 /*
- * The focus ring is for keyboard navigation only (DESIGN.md, "Focus"). The root element is
- * marked while the person moves focus with Tab or the arrow keys (src/lib/focus-modality.ts);
- * a click, a shortcut or typing in a field draws no ring.
+ * The focus ring is for keyboard navigation only (DESIGN.md, "Focus"): a click, a shortcut or
+ * typing in a field draws no ring. In the components layer, after web.css, so it replaces the
+ * rings web.css draws; a `focus-ring:` utility on a component can still change it.
  */
-:focus-visible {
-  outline: none;
-}
+@layer components {
+  :focus-visible {
+    outline: none;
+  }
 
-[data-modality='keyboard'] :focus-visible:not(input, textarea) {
-  outline: var(--size-rule) solid var(--color-primary);
-  outline-offset: var(--size-border);
+  [data-modality='keyboard'] :focus-visible:not(input, textarea) {
+    outline: var(--spacing-rule) solid var(--color-primary);
+    outline-offset: var(--spacing-border);
+  }
 }

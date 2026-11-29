@@ -1,16 +1,16 @@
 'use client';
 
-import { Button } from '@ui-sdk/react/button';
-import { Textarea } from '@ui-sdk/react/textarea';
+import { Button, IconButton } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu';
+import { Textarea } from '@/components/ui/textarea';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useDataSource } from '@/data/DataSourceProvider';
-import { Icon } from '@/design-system/icons';
-import { IconButton } from '@/design-system/ui/IconButton';
-import { Menu, MenuRow, MenuSurface, MenuTrigger } from '@/design-system/ui/Menu';
-import { Tip } from '@/design-system/ui/Tip';
-import styles from './Chat.module.css';
 import { useChat } from './ChatStoreProvider';
 import { ModelMenu } from './ModelMenu';
 import { UsageMeter } from './UsageMeter';
+
+const ROW = 'flex items-center justify-between';
 
 /**
  * The message field and its controls. Enter sends; Shift+Enter starts a new line. Sending
@@ -33,7 +33,7 @@ export function Composer() {
 
   return (
     <form
-      className={styles.composer}
+      className="flex flex-none flex-col gap-3 border-t-(length:--spacing-border) border-border p-3"
       aria-label="Message"
       onSubmit={(event) => {
         event.preventDefault();
@@ -51,40 +51,45 @@ export function Composer() {
             void send();
           }
         }}
-        className={styles.field}
+        className="h-composer-field min-h-composer-field p-1 text-composer"
       />
-      <div className={styles.controls}>
-        <div className={styles.controlRow}>
-          <div className={styles.attach}>
+      <div className="flex flex-col gap-2">
+        <div className={ROW}>
+          <div className="flex items-center gap-0-5">
             <IconButton label="Select an element" icon="pick" size="lg" unavailable />
             <Menu>
-              <Tip label="Add">
-                <MenuTrigger aria-label="Add" className={styles.add}>
+              <Tooltip label="Add">
+                <MenuTrigger aria-label="Add" size="lg">
                   <Icon name="add" size="lg" />
                 </MenuTrigger>
-              </Tip>
-              <MenuSurface side="top" align="start">
-                <MenuRow disabled>Add files or photos</MenuRow>
-                <MenuRow disabled>Slash commands</MenuRow>
-              </MenuSurface>
+              </Tooltip>
+              <MenuContent side="top" align="start">
+                <MenuItem disabled>Add files or photos</MenuItem>
+                <MenuItem disabled>Slash commands</MenuItem>
+              </MenuContent>
             </Menu>
           </div>
-          <Tip label="Send">
+          <Tooltip label="Send">
             <Button
               type="submit"
               aria-label="Send"
+              variant="inverse"
+              size="lg"
               disabled={!canSend}
               focusableWhenDisabled
-              className={styles.send}
+              className="rounded-full data-disabled:cursor-default data-disabled:bg-surface-bubble data-disabled:text-text-tertiary data-disabled:opacity-(--opacity-disabled)"
             >
               <Icon name="send" />
             </Button>
-          </Tip>
+          </Tooltip>
         </div>
-        <div className={styles.controlRow}>
+        <div className={ROW}>
           <ModelMenu />
-          <div className={styles.status}>
-            <Button disabled focusableWhenDisabled className={styles.permission}>
+          <div className="flex items-center gap-2">
+            <Button
+              unavailable
+              className="-me-1 h-control-md cursor-default rounded-sm px-2 py-1 text-label text-text-tertiary opacity-(--opacity-disabled)"
+            >
               Auto
             </Button>
             <UsageMeter />

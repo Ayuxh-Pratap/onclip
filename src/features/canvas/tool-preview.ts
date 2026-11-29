@@ -1,6 +1,6 @@
 // Ported from Onlook Studio (Apache-2.0): apps/studio/src/renderer/src/canvas/toolPreview/
 // registry.ts and useToolPreview.ts. The card texts are Onlook's English strings.
-import type { IconName } from '@/design-system/icons';
+import type { IconName } from '@/components/ui/icon';
 
 export const PREVIEW_IDS = [
   'select',

@@ -16,16 +16,61 @@ describe('buildTokens', () => {
     expect(built.css).toContain('--color-fill-pressed: rgb(255 255 255 / 0.15);');
   });
 
-  it('writes type levels as font shorthands', () => {
-    expect(built.css).toContain('--font-body: 400 13px/20px var(--font-family);');
-    expect(built.css).toContain('--font-label: 500 12px/15px var(--font-family);');
+  it('is a Tailwind theme with no Tailwind defaults left in it', () => {
+    const theme = /@theme static \{([\s\S]*?)\n\}/.exec(built.css)?.[1] ?? '';
+    expect(theme).toContain('--*: initial;');
+    // The reset comes first, so it clears the defaults and not the tokens.
+    expect(theme.indexOf('--*: initial;')).toBeLessThan(theme.indexOf('--color-'));
+    expect(theme).toContain('--color-panel: #060606;');
   });
 
-  it('names spacing, size and layout tokens by group', () => {
-    expect(built.css).toContain('--space-2: 8px;');
-    expect(built.css).toContain('--size-control-lg: 32px;');
-    expect(built.css).toContain('--layout-rail: 60px;');
+  it('writes a type level as a size with its line height and weight: `text-body`', () => {
+    expect(built.css).toContain('--text-body: 13px;');
+    expect(built.css).toContain('--text-body--line-height: 20px;');
+    expect(built.css).toContain('--text-body--font-weight: 400;');
+    expect(built.css).toContain('--text-label--font-weight: 500;');
+    expect(built.css).toContain('--font-sans: "Inter Variable",');
+    expect(built.css).toContain('--font-mono: ui-monospace,');
+  });
+
+  it('puts spacing, size and layout lengths on one scale: `p-2`, `size-control-lg`, `w-rail`', () => {
+    expect(built.css).toContain('--spacing-0: 0px;');
+    expect(built.css).toContain('--spacing-2: 8px;');
+    expect(built.css).toContain('--spacing-0-5: 2px;');
+    expect(built.css).toContain('--spacing-control-lg: 32px;');
+    expect(built.css).toContain('--spacing-rail: 60px;');
     expect(built.css).toContain('--radius-md: 8px;');
+  });
+
+  it('keeps ratios and bounds out of the spacing scale', () => {
+    expect(built.css).toContain('--layout-pages-share: 0.4;');
+    expect(built.css).not.toContain('--spacing-pages-share');
+  });
+
+  it('refuses two lengths that would share a name on the scale', () => {
+    const clash = design.replace(/^(\s+)rail: 60px$/m, '$1rail: 60px\n$1control-lg: 60px');
+    expect(clash).not.toBe(design);
+    expect(() => buildTokens(clash)).toThrow(/--spacing-control-lg/);
+  });
+
+  it('makes a motion utility that sets the time and the curve, and no wait', () => {
+    const utility = /@utility motion-tooltip-enter \{([\s\S]*?)\}/.exec(built.css)?.[1] ?? '';
+    expect(utility).toContain('transition-duration: var(--motion-tooltip-enter-duration);');
+    expect(utility).toContain('transition-timing-function: var(--motion-tooltip-enter-easing);');
+    // The token's delay is the hover wait, applied in code; it is not a CSS transition delay.
+    expect(utility).toContain('transition-delay: 0s;');
+  });
+
+  it('lists the names classes can use, for the class merger and the class check', () => {
+    expect(built.ts).toContain('"names": {');
+    const names = JSON.parse(
+      /export const tokens = (\{[\s\S]*\}) as const;/.exec(built.ts)?.[1] ?? '{}',
+    ).names as Record<string, string[]>;
+    expect(names.color).toContain('surface-card');
+    expect(names.text).toContain('body-strong');
+    expect(names.spacing).toEqual(expect.arrayContaining(['0', '2', '0-5', 'rail', 'icon-md']));
+    expect(names.radius).toContain('md');
+    expect(names.shadow).toContain('float');
   });
 
   it('writes motion, elevation, opacity and layers', () => {

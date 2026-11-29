@@ -483,6 +483,20 @@ Motion is short and physical, and nothing loops.
 - With `prefers-reduced-motion`, springs and entrances are skipped: every
   change lands in one frame.
 
+## Focus
+
+Focus is shown to someone using the keyboard and to no one else.
+
+- The focus ring is a 2px `primary` outline, 1px off the control. It is drawn
+  only while focus is being moved with Tab or the arrow keys.
+- A click leaves no ring, and neither does a shortcut or Space pressed after a
+  click.
+- A text field shows no ring: its caret shows where typing goes.
+- A frame shows keyboard focus the way it shows selection, with its `primary`
+  ring, and no outline.
+- Choosing a canvas tool with the pointer returns focus to the canvas, so the
+  next key acts on the canvas.
+
 ## Voice & Content Strategy
 
 - **Tone of voice:** plain and brief. Labels name the thing; they do not sell
@@ -496,7 +510,8 @@ Motion is short and physical, and nothing loops.
 
 ## Components
 
-Base components live in `src/design-system/ui` and are built from UI SDK parts.
+Base components live in `src/components/ui`: UI SDK components, styled with
+Tailwind classes made of the tokens above.
 
 - **Icon button:** a 32px square (28px in a header, 24px on a message), icon
   in `text.tertiary`. Hover lays `fill.hover` over it and lifts the icon to

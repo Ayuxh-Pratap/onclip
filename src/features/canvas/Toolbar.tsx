@@ -1,14 +1,14 @@
 'use client';
 
-import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
-import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon, type IconName } from '@/design-system/icons';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { Toggle, ToggleGroup } from '@/components/ui/toggle';
+import { Toolbar, ToolbarButton, ToolbarSeparator } from '@/components/ui/toolbar';
 import { tokens } from '@/design-system/tokens';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import type { Tool } from '@/features/editor/store';
+import { cn } from '@/lib/cn';
 import { useSpring } from '@/lib/useSpring';
-import styles from './Canvas.module.css';
 import { foldStyle } from './fold';
 import {
   closePreview,
@@ -23,6 +23,12 @@ import { TOOL_PREVIEW_ID, ToolPreview } from './ToolPreview';
 
 const TOOLBAR_GAP = tokens.space['1'];
 const PREVIEW_ATTRIBUTE = 'data-preview';
+
+/**
+ * A tool brightens under the pointer even when its feature is not built, because hovering it
+ * still shows what it will do; and it keeps full strength for the same reason.
+ */
+const TOOL = 'min-w-0 hover:bg-fill-hover hover:text-text-primary data-disabled:opacity-100';
 
 const WORKING_TOOLS: readonly { tool: Tool & PreviewId; label: string; icon: IconName }[] = [
   { tool: 'select', label: 'Select', icon: 'select' },
@@ -98,11 +104,14 @@ export function ToolbarDock() {
     preview.current === id ? TOOL_PREVIEW_ID : undefined;
 
   return (
-    <div className={styles.dock} style={{ insetInlineStart: start, insetInlineEnd: end }}>
+    <div
+      className="pointer-events-none absolute bottom-toolbar-inset z-(--layer-float) flex justify-center"
+      style={{ insetInlineStart: start, insetInlineEnd: end }}
+    >
       <Toolbar
         ref={bar}
         aria-label="Canvas tools"
-        className={styles.toolbar}
+        className="pointer-events-auto"
         onPointerOver={(event) => enter(event.target)}
         onPointerLeave={leave}
         onFocus={(event) => enter(event.target)}
@@ -114,7 +123,8 @@ export function ToolbarDock() {
       >
         <ToggleGroup
           aria-label="Pointer tools"
-          className={styles.toolGroup}
+          // A group for assistive technology, and plain toolbar items for layout.
+          className="contents"
           value={[tool]}
           // One tool is always chosen: pressing the current one keeps it.
           deselectable={false}
@@ -135,7 +145,9 @@ export function ToolbarDock() {
               value={value}
               aria-label={label}
               aria-describedby={describedBy(value)}
-              className={styles.tool}
+              variant="ghost"
+              size="lg"
+              className={TOOL}
               {...{ [PREVIEW_ATTRIBUTE]: value }}
             >
               <Icon name={icon} />
@@ -143,14 +155,15 @@ export function ToolbarDock() {
           ))}
         </ToggleGroup>
         <Fold folded={folded} shownMargin={-tokens.size.border} divided>
-          <ToolbarSeparator className={styles.divider} />
+          <ToolbarSeparator />
           {DRAWING_TOOLS.map(({ id, label, icon }) => (
             <ToolbarButton
               key={id}
               aria-label={label}
               aria-describedby={describedBy(id)}
               disabled
-              className={styles.tool}
+              size="lg"
+              className={TOOL}
               {...{ [PREVIEW_ATTRIBUTE]: id }}
             >
               <Icon name={icon} />
@@ -162,7 +175,8 @@ export function ToolbarDock() {
             aria-label="Image"
             aria-describedby={describedBy('image')}
             disabled
-            className={styles.tool}
+            size="lg"
+            className={TOOL}
             {...{ [PREVIEW_ATTRIBUTE]: 'image' }}
           >
             <Icon name="image" />
@@ -171,7 +185,8 @@ export function ToolbarDock() {
         <ToolbarButton
           aria-describedby={describedBy('run')}
           disabled
-          className={styles.run}
+          variant="inverse"
+          className="h-control-lg min-w-run cursor-default gap-2 rounded-sm py-2 ps-2-25 pe-3"
           {...{ [PREVIEW_ATTRIBUTE]: 'run' }}
         >
           <Icon name="run" />
@@ -214,12 +229,15 @@ function Fold({ folded, shownMargin, divided = false, children }: FoldProps) {
   return (
     <div
       ref={outer}
-      className={styles.fold}
+      className={cn(
+        'flex flex-none items-center justify-end overflow-hidden',
+        divided && '-ms-border',
+      )}
       data-divided={divided ? '' : undefined}
       data-folded={folded ? '' : undefined}
       inert={folded}
     >
-      <div ref={inner} className={styles.foldInner}>
+      <div ref={inner} className="flex flex-none items-center gap-1">
         {children}
       </div>
     </div>

@@ -1,22 +1,21 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import type { Effort, ModelSelection } from '@/data';
 import { useDataSource } from '@/data/DataSourceProvider';
-import { Icon } from '@/design-system/icons';
 import {
   Menu,
-  MenuHeading,
+  MenuGroupLabel,
   MenuRadioGroup,
-  MenuRadioRow,
-  MenuRow,
-  MenuSection,
+  MenuRadioItem,
+  MenuItem,
+  MenuGroup,
   MenuSub,
-  MenuSubRow,
-  MenuSubSurface,
-  MenuSurface,
+  MenuSubTrigger,
+  MenuSubContent,
+  MenuContent,
   MenuTrigger,
-} from '@/design-system/ui/Menu';
-import styles from './Chat.module.css';
+} from '@/components/ui/menu';
 import { useChat } from './ChatStoreProvider';
 import { effortLabel, modelLabel } from './format';
 
@@ -39,28 +38,36 @@ export function ModelMenu() {
         void choose({ modelId, effort: null });
       }}
     >
-      <MenuTrigger aria-label={`Model: ${modelLabel(models, selection)}`} className={styles.model}>
-        <Icon name="model" size="lg" className={styles.modelIcon} />
-        <span className={styles.modelName}>{modelLabel(models, selection)}</span>
+      <MenuTrigger
+        aria-label={`Model: ${modelLabel(models, selection)}`}
+        className="h-control-md min-w-0 gap-2 px-2 py-1 text-label"
+      >
+        {/* An 18px glyph in a 16px box, so the label keeps its place. */}
+        <Icon
+          name="model"
+          size="lg"
+          className="mx-[calc((var(--spacing-icon-md)-var(--spacing-icon-lg))/2)]"
+        />
+        <span className="truncate">{modelLabel(models, selection)}</span>
       </MenuTrigger>
-      <MenuSurface side="top" align="start">
-        <MenuSection>
-          <MenuHeading>Model</MenuHeading>
+      <MenuContent side="top" align="start">
+        <MenuGroup>
+          <MenuGroupLabel>Model</MenuGroupLabel>
           {models.map((model) =>
             model.efforts.length === 0 ? (
-              <MenuRow
+              <MenuItem
                 key={model.id}
                 value={model.id}
                 data-checked={selection.modelId === model.id ? '' : undefined}
               >
                 {model.name}
-              </MenuRow>
+              </MenuItem>
             ) : (
               <MenuSub key={model.id}>
-                <MenuSubRow data-checked={selection.modelId === model.id ? '' : undefined}>
+                <MenuSubTrigger data-checked={selection.modelId === model.id ? '' : undefined}>
                   {model.name}
-                </MenuSubRow>
-                <MenuSubSurface>
+                </MenuSubTrigger>
+                <MenuSubContent>
                   <MenuRadioGroup
                     value={selection.modelId === model.id ? (selection.effort ?? DEFAULT) : null}
                     onValueChange={(effort) => {
@@ -70,22 +77,22 @@ export function ModelMenu() {
                       });
                     }}
                   >
-                    <MenuRadioRow value={DEFAULT}>{effortLabel(null)}</MenuRadioRow>
+                    <MenuRadioItem value={DEFAULT}>{effortLabel(null)}</MenuRadioItem>
                     {model.efforts.map((effort) => (
-                      <MenuRadioRow key={effort} value={effort}>
+                      <MenuRadioItem key={effort} value={effort}>
                         {effortLabel(effort)}
-                      </MenuRadioRow>
+                      </MenuRadioItem>
                     ))}
                   </MenuRadioGroup>
-                </MenuSubSurface>
+                </MenuSubContent>
               </MenuSub>
             ),
           )}
-        </MenuSection>
-        <MenuSection>
-          <MenuRow disabled>Connect another agent</MenuRow>
-        </MenuSection>
-      </MenuSurface>
+        </MenuGroup>
+        <MenuGroup>
+          <MenuItem disabled>Connect another agent</MenuItem>
+        </MenuGroup>
+      </MenuContent>
     </Menu>
   );
 }

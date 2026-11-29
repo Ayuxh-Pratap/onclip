@@ -9,7 +9,6 @@ import { ModeBand } from '@/features/canvas/ModeSwitch';
 import { ToolbarDock } from '@/features/canvas/Toolbar';
 import { LeftPanel } from '@/features/left-panel/LeftPanel';
 import { Rail } from '@/features/rail/Rail';
-import styles from './EditorShell.module.css';
 import { EditorShortcuts } from './EditorShortcuts';
 import { EditorStoreProvider } from './EditorStoreProvider';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -21,8 +20,8 @@ export function EditorShell({ snapshot }: { snapshot: EditorSnapshot }) {
     <DataSourceProvider initial={snapshot}>
       <EditorStoreProvider initial={{ currentPageId: snapshot.currentPageId }}>
         <EditorShortcuts />
-        <div className={styles.shell}>
-          <main aria-label="Editor" className={styles.canvasRegion}>
+        <div className="fixed inset-0 overflow-hidden bg-ground">
+          <main aria-label="Editor" className="absolute inset-0 z-(--layer-canvas)">
             <Canvas frames={snapshot.frames} />
             <ModeBand />
             <ToolbarDock />

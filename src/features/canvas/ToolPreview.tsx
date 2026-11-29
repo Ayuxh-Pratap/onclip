@@ -1,18 +1,33 @@
 'use client';
 
-import { formatShortcut } from '@ui-sdk/react/shortcuts';
 import { useLayoutEffect, useRef } from 'react';
-import { Icon } from '@/design-system/icons';
+import { Icon } from '@/components/ui/icon';
+import { Kbd } from '@/components/ui/kbd';
+import { formatShortcut } from '@/components/ui/shortcuts';
 import { tokens } from '@/design-system/tokens';
+import { cn } from '@/lib/cn';
 import { prefersReducedMotion } from '@/lib/reduced-motion';
 import { createSpring, MAX_FRAME_SECONDS, stepSpring } from '@/lib/spring';
-import styles from './ToolPreview.module.css';
 import { previewEntry, slideDirection, type PreviewId } from './tool-preview';
 
 export const TOOL_PREVIEW_ID = 'tool-preview';
 
 const SLIDE = tokens.layout.previewSlide;
 const BLUR = tokens.layout.previewBlur;
+
+const CARD = cn(
+  'pointer-events-none absolute w-preview -translate-x-1/2 overflow-hidden p-2',
+  'bottom-[calc(100%+var(--spacing-1)+var(--spacing-border))]',
+  'rounded-lg border-(length:--spacing-border) border-border shadow-float',
+  '[background:linear-gradient(90deg,transparent_45%,var(--color-ground)_100%),var(--color-scrim)]',
+  'animate-rise motion-reduce:animate-none',
+);
+
+/** A sheet of sketch paper with the tool drawn on it, outlined in the accent. */
+const SHEET = cn(
+  'grid place-items-center border-(length:--spacing-border) border-primary bg-surface-sketch text-text-secondary',
+  'h-[calc(100%-var(--spacing-6)-var(--spacing-2))] w-[calc(100%-var(--spacing-4-5))]',
+);
 
 interface ToolPreviewProps {
   id: PreviewId;
@@ -76,10 +91,10 @@ export function ToolPreview({ id, previous, x }: ToolPreviewProps) {
   }, [id, previous, x]);
 
   return (
-    <div ref={card} id={TOOL_PREVIEW_ID} role="tooltip" className={styles.card}>
-      <div ref={pane} className={styles.pane}>
-        <div className={styles.text}>
-          <span className={styles.title}>
+    <div ref={card} id={TOOL_PREVIEW_ID} role="tooltip" className={CARD}>
+      <div ref={pane} className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1-5 ps-1-5">
+          <span className="text-preview-title text-text-primary">
             {entry.lines[0]}
             {entry.lines[1] === undefined ? null : (
               <>
@@ -88,12 +103,13 @@ export function ToolPreview({ id, previous, x }: ToolPreviewProps) {
               </>
             )}
           </span>
-          {entry.shortcut === undefined ? null : (
-            <kbd className={styles.key}>{formatShortcut(entry.shortcut)}</kbd>
-          )}
+          {entry.shortcut === undefined ? null : <Kbd>{formatShortcut(entry.shortcut)}</Kbd>}
         </div>
-        <div className={styles.art} aria-hidden="true">
-          <div className={styles.sheet}>
+        <div
+          className="grid h-preview-art-height w-preview-art-width flex-none place-items-center"
+          aria-hidden="true"
+        >
+          <div className={SHEET}>
             <Icon name={entry.icon} />
           </div>
         </div>

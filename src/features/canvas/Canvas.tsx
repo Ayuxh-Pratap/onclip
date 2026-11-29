@@ -1,13 +1,12 @@
 'use client';
 
-import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
+import { usePart, usePrimitive } from '@/components/ui/primitive';
 import type { CanvasFrame } from '@/data';
 import { useEditor, useEditorStoreApi } from '@/features/editor/EditorStoreProvider';
 import type { CanvasCommand } from '@/features/editor/store';
-import { cx } from '@/lib/cx';
+import { cn } from '@/lib/cn';
 import { FIT_ZOOM, fitCamera, restingInsets, type Box } from './camera';
-import styles from './Canvas.module.css';
 import { canvasPrimitive } from './canvas-primitive';
 import { Frame } from './Frame';
 
@@ -77,7 +76,11 @@ export function Canvas({ frames }: CanvasProps) {
       'aria-label': 'Canvas',
       'aria-description':
         'Scroll to pan. Hold Control or Command and scroll to zoom. Plus and minus zoom.',
-      className: cx(styles.canvas, panAnywhere && styles.panning),
+      className: cn(
+        // `--frame-zoom` is 1 until the canvas primitive writes the zoom of the camera.
+        'group/canvas absolute inset-0 touch-none overflow-clip bg-ground outline-none [--frame-zoom:1]',
+        panAnywhere && 'cursor-grab',
+      ),
       onClick: (event) => {
         // A press on empty space clears the selection.
         const target = event.target;
@@ -98,5 +101,16 @@ export function Canvas({ frames }: CanvasProps) {
 }
 
 function World({ children }: { children: React.ReactNode }) {
-  return usePart(canvasPrimitive, 'world', {}, { className: styles.world, children }, 'div');
+  return usePart(
+    canvasPrimitive,
+    'world',
+    {},
+    {
+      // Nothing paints at the origin before the camera is placed.
+      className:
+        'absolute top-0 left-0 origin-top-left group-[:not([data-placed])]/canvas:invisible',
+      children,
+    },
+    'div',
+  );
 }

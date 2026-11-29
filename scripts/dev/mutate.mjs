@@ -89,6 +89,30 @@ const MUTATIONS = [
     find: '(pixels + LAYOUT_UNIT / 2)',
     replace: '(pixels - LAYOUT_UNIT / 2)',
   },
+  {
+    name: 'any key counts as keyboard navigation, so a shortcut draws the focus ring',
+    file: 'src/lib/focus-modality.ts',
+    find: 'NAVIGATION_KEYS.has(key);',
+    replace: 'key.length > 0;',
+  },
+  {
+    name: 'a tool chosen with the pointer keeps focus',
+    file: 'src/features/canvas/Toolbar.tsx',
+    find: "if (event.detail > 0) runCanvasCommand('focus');",
+    replace: "if (event.detail < 0) runCanvasCommand('focus');",
+  },
+  {
+    name: 'a selected frame ignores a second press instead of refusing it',
+    file: 'src/features/canvas/Frame.tsx',
+    find: 'else details.cancel();',
+    replace: '',
+  },
+  {
+    name: 'the class merger forgets that transparent is a colour',
+    file: 'src/lib/cn.ts',
+    find: ", 'transparent', 'current', 'inherit'],",
+    replace: '],',
+  },
 ];
 
 let caught = 0;
