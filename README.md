@@ -1,16 +1,21 @@
-# Editor Shell
+# onclip
 
-An independent rebuild of the editor shell of [Onlook Studio](https://github.com/onlook-dev/onlook)
-as a Next.js application: an icon rail, a resizable left panel (Pages, Designs,
-Artifacts), an infinite canvas of frames, a Design/Preview switch, a floating
-toolbar, and a resizable chat panel. One route, dark theme, desktop.
+onclip is a product built on **onlook-starter**: an independent rebuild of the
+editor shell of [Onlook Studio](https://github.com/onlook-dev/onlook) as a
+Next.js application. Today it is that shell, rebranded: an icon rail, a
+resizable left panel (Pages, Designs, Artifacts), an infinite canvas of frames,
+a Design/Preview switch, a floating toolbar, and a resizable chat panel. One
+route, dark theme, desktop. The UI and features will change from here; the
+foundation (DESIGN.md, UI SDK, test-first, state-driven behaviour) stays.
+
+**Branches.** `onclip` (the default) is this product. `main` is the untouched
+onlook-starter it was built from.
 
 **This is not the Onlook product** and is not affiliated with or endorsed by
-Onlook. It reproduces the look and behaviour of the shell and ports some of
-Onlook's open-source logic under its Apache-2.0 licence (see [NOTICE](NOTICE)
-and [docs/provenance.md](docs/provenance.md)). It contains no Onlook logo or
-icon. "Editor Shell" is a placeholder name: change `PRODUCT_NAME` in
-[src/lib/product.ts](src/lib/product.ts).
+Onlook. It ports some of Onlook's open-source logic under its Apache-2.0 licence
+(see [NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md)) and contains
+no Onlook logo or icon. The product name lives in one constant,
+`PRODUCT_NAME` in [src/lib/product.ts](src/lib/product.ts).
 
 ## Run it
 

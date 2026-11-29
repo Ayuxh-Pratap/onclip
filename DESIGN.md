@@ -1,8 +1,8 @@
 ---
 version: alpha
-name: Editor shell
+name: onclip
 description: >-
-  The design system of the editor shell: a dense, dark, desktop workspace.
+  The design system of onclip: a dense, dark, desktop workspace.
   Every value in the app comes from this file. src/design-system/tokens.css and
   tokens.ts are generated from it; do not edit them by hand.
 colors:
@@ -371,7 +371,7 @@ components:
     height: '{spacing.size.hairline}'
 ---
 
-# Editor shell
+# onclip
 
 ## Overview
 

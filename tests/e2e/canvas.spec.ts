@@ -83,7 +83,7 @@ test.describe('canvas camera', () => {
     await page.mouse.wheel(300, 300);
     await expect.poll(async () => (await camera(page)).x).not.toBeCloseTo(placed.x, 0);
 
-    await page.getByRole('button', { name: 'Editor Shell' }).click();
+    await page.getByRole('button', { name: 'onclip' }).click();
     await page.getByRole('menuitem', { name: 'View' }).hover();
     await page.getByRole('menuitem', { name: 'Zoom to Fit (Shift+1)' }).click();
     await expect.poll(async () => (await camera(page)).x).toBeCloseTo(placed.x, 0);

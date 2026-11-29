@@ -1,5 +1,6 @@
-Editor Shell
-An independent rebuild of the editor shell of Onlook Studio as a Next.js application.
+onclip
+Built on onlook-starter, an independent rebuild of the editor shell of Onlook Studio as a
+Next.js application.
 
 This project is not the Onlook product and is not affiliated with or endorsed by Onlook.
 "Onlook" is the name and mark of its owner and is used here only to say where ported logic

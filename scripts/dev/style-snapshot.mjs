@@ -150,7 +150,7 @@ const button = (page, name) => page.getByRole('button', { name, exact: true }).f
 const STATES = {
   default: async () => {},
   'logo-menu': async (page) => {
-    await button(page, 'Editor Shell').click();
+    await button(page, 'onclip').click();
     await page.getByRole('menuitem', { name: 'View' }).hover();
     await page.getByRole('menuitem', { name: 'Zoom In' }).waitFor();
   },
@@ -210,7 +210,7 @@ const HOVERS = {
   'rail-files': (page) => button(page, 'Files'),
   'rail-artifacts': (page) => button(page, 'Artifacts'),
   'rail-help': (page) => button(page, 'Help'),
-  'rail-logo': (page) => button(page, 'Editor Shell'),
+  'rail-logo': (page) => button(page, 'onclip'),
   'page-row': (page) => page.getByRole('region', { name: 'Pages' }).getByRole('button').nth(1),
   'page-current': (page) => page.getByRole('region', { name: 'Pages' }).getByRole('button').nth(2),
   'design-row': (page) => page.getByRole('region', { name: 'Designs' }).getByRole('button').nth(1),

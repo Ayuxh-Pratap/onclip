@@ -1,5 +1,5 @@
 {
-  "name": "editor-shell",
+  "name": "onclip",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -51,7 +51,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "An independent Next.js rebuild of the Onlook Studio editor shell.",
+  "description": "onclip: a Next.js workspace built on onlook-starter, an independent rebuild of the Onlook Studio editor shell.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=22.12"

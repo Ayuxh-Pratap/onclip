@@ -4,7 +4,7 @@ This is the plan the code follows. It describes what is built, not what might be
 
 ## What this is
 
-An independent rebuild of the editor shell of Onlook Studio (Apache-2.0) as a
+onclip, built on onlook-starter: an independent rebuild of the editor shell of Onlook Studio (Apache-2.0) as a
 Next.js application: an icon rail, a resizable left panel, an infinite canvas of
 frames, a Design/Preview switch, a floating toolbar and a resizable chat panel.
 One route (`/`), dark theme only, desktop first.

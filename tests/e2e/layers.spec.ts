@@ -17,10 +17,10 @@ async function timeToOpen(page: Page, target: import('@playwright/test').Locator
 test.describe('menus', () => {
   test('the main menu opens beside its button, with its items', async ({ page }) => {
     await openEditor(page);
-    const trigger = page.getByRole('button', { name: 'Editor Shell' });
+    const trigger = page.getByRole('button', { name: 'onclip' });
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const menu = page.getByRole('menu', { name: 'Editor Shell' });
+    const menu = page.getByRole('menu', { name: 'onclip' });
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('menuitem')).toHaveText([
       /^Settings/,
@@ -28,8 +28,8 @@ test.describe('menus', () => {
       'File',
       'Edit',
       'View',
-      'Reset Editor Shell…',
-      /^Quit Editor Shell/,
+      'Reset onclip…',
+      /^Quit onclip/,
     ]);
     const menuBox = await menu.boundingBox();
     const triggerBox = await trigger.boundingBox();
@@ -42,7 +42,7 @@ test.describe('menus', () => {
 
   test('a submenu opens under the pointer, beside its row', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Editor Shell' }).click();
+    await page.getByRole('button', { name: 'onclip' }).click();
     const row = page.getByRole('menuitem', { name: 'View' });
     await row.hover();
     const submenu = page.getByRole('menu', { name: 'View' });
@@ -62,34 +62,34 @@ test.describe('menus', () => {
     page,
   }) => {
     await openEditor(page);
-    const trigger = page.getByRole('button', { name: 'Editor Shell' });
+    const trigger = page.getByRole('button', { name: 'onclip' });
     await trigger.click();
     await page.getByRole('menuitem', { name: 'View' }).hover();
     await expect(page.getByRole('menu', { name: 'View' })).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu', { name: 'View' })).toBeHidden();
-    await expect(page.getByRole('menu', { name: 'Editor Shell' })).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'onclip' })).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menu', { name: 'Editor Shell' })).toBeHidden();
+    await expect(page.getByRole('menu', { name: 'onclip' })).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('a press outside closes the menu', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Editor Shell' }).click();
-    await expect(page.getByRole('menu', { name: 'Editor Shell' })).toBeVisible();
+    await page.getByRole('button', { name: 'onclip' }).click();
+    await expect(page.getByRole('menu', { name: 'onclip' })).toBeVisible();
     await page.mouse.click(700, 700);
-    await expect(page.getByRole('menu', { name: 'Editor Shell' })).toBeHidden();
+    await expect(page.getByRole('menu', { name: 'onclip' })).toBeHidden();
   });
 
   test('the menu is driven by the keyboard', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Editor Shell' }).focus();
+    await page.getByRole('button', { name: 'onclip' }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('menu', { name: 'Editor Shell' })).toBeVisible();
+    await expect(page.getByRole('menu', { name: 'onclip' })).toBeVisible();
     // Opening from the keyboard lands on the first item; File is two below it.
     await expect(page.getByRole('menuitem', { name: /^Settings/ })).toBeFocused();
     await page.keyboard.press('ArrowDown');
@@ -328,7 +328,7 @@ test.describe('keyboard reach', () => {
       'Canvas',
       'Design',
       'Select',
-      'Editor Shell',
+      'onclip',
       'Files',
       'Help',
       'Canvas',

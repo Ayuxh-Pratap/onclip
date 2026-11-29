@@ -9,7 +9,7 @@ describe('Rail', () => {
   it('is a navigation landmark with named controls', () => {
     renderEditor(<Rail />);
     const rail = screen.getByRole('navigation', { name: 'Panel rail' });
-    expect(within(rail).getByRole('button', { name: 'Editor Shell' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'onclip' })).toBeInTheDocument();
     expect(within(rail).getByRole('button', { name: 'Help' })).toBeInTheDocument();
     const views = within(rail).getByRole('group', { name: 'Left panel view' });
     expect(
@@ -63,9 +63,9 @@ describe('Rail', () => {
 
   it('opens the main menu with its items and submenus', async () => {
     const { user } = renderEditor(<Rail />);
-    await user.click(screen.getByRole('button', { name: 'Editor Shell' }));
+    await user.click(screen.getByRole('button', { name: 'onclip' }));
     // UI SDK names a menu after the button that opens it.
-    const menu = await screen.findByRole('menu', { name: 'Editor Shell' });
+    const menu = await screen.findByRole('menu', { name: 'onclip' });
     expect(
       within(menu)
         .getAllByRole('menuitem')
@@ -76,8 +76,8 @@ describe('Rail', () => {
       'File',
       'Edit',
       'View',
-      'Reset Editor Shell…',
-      expect.stringMatching(/^Quit Editor Shell/),
+      'Reset onclip…',
+      expect.stringMatching(/^Quit onclip/),
     ]);
     expect(within(menu).getByRole('menuitem', { name: /Settings/ })).toHaveAttribute(
       'aria-disabled',
@@ -91,11 +91,11 @@ describe('Rail', () => {
 
   it('closes the main menu with Escape and returns focus to its button', async () => {
     const { user } = renderEditor(<Rail />);
-    const trigger = screen.getByRole('button', { name: 'Editor Shell' });
+    const trigger = screen.getByRole('button', { name: 'onclip' });
     await user.click(trigger);
-    await screen.findByRole('menu', { name: 'Editor Shell' });
+    await screen.findByRole('menu', { name: 'onclip' });
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('menu', { name: 'Editor Shell' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menu', { name: 'onclip' })).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
   });
 
@@ -103,7 +103,7 @@ describe('Rail', () => {
     const { user, editor } = renderEditor(<Rail />);
     const commands: string[] = [];
     editor.getState().registerCanvas((command) => commands.push(command));
-    await user.click(screen.getByRole('button', { name: 'Editor Shell' }));
+    await user.click(screen.getByRole('button', { name: 'onclip' }));
     await user.click(await screen.findByRole('menuitem', { name: 'View' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Zoom In' }));
     expect(commands).toEqual(['zoom-in']);
