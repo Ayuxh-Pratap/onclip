@@ -1,0 +1,115 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { renderEditor } from '@/test/render-editor';
+import { ShortcutsDialog } from '@/features/editor/ShortcutsDialog';
+import { Rail } from './Rail';
+
+describe('Rail', () => {
+  it('is a navigation landmark with named controls', () => {
+    renderEditor(<Rail />);
+    const rail = screen.getByRole('navigation', { name: 'Panel rail' });
+    expect(within(rail).getByRole('button', { name: 'Editor Shell' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    const views = within(rail).getByRole('group', { name: 'Left panel view' });
+    expect(
+      within(views)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['', '']);
+  });
+
+  it('shows Files as the pressed view at first', () => {
+    renderEditor(<Rail />);
+    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Artifacts' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('switches the left panel view and moves the pressed state', async () => {
+    const { user, editor } = renderEditor(<Rail />);
+    await user.click(screen.getByRole('button', { name: 'Artifacts' }));
+    expect(editor.getState().leftView).toBe('artifacts');
+    expect(screen.getByRole('button', { name: 'Artifacts' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('keeps the current view when it is pressed again', async () => {
+    const { user, editor } = renderEditor(<Rail />);
+    await user.click(screen.getByRole('button', { name: 'Files' }));
+    expect(editor.getState().leftView).toBe('files');
+    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('switches view from the keyboard', async () => {
+    const { user, editor } = renderEditor(<Rail />);
+    screen.getByRole('button', { name: 'Artifacts' }).focus();
+    await user.keyboard('{Enter}');
+    expect(editor.getState().leftView).toBe('artifacts');
+  });
+
+  it('opens the main menu with its items and submenus', async () => {
+    const { user } = renderEditor(<Rail />);
+    await user.click(screen.getByRole('button', { name: 'Editor Shell' }));
+    // UI SDK names a menu after the button that opens it.
+    const menu = await screen.findByRole('menu', { name: 'Editor Shell' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent?.replace(/[⁦-⁩]/g, '')),
+    ).toEqual([
+      expect.stringMatching(/^Settings/),
+      'Check for Updates…',
+      'File',
+      'Edit',
+      'View',
+      'Reset Editor Shell…',
+      expect.stringMatching(/^Quit Editor Shell/),
+    ]);
+    expect(within(menu).getByRole('menuitem', { name: /Settings/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(within(menu).getByRole('menuitem', { name: 'View' })).toHaveAttribute(
+      'aria-haspopup',
+      'menu',
+    );
+  });
+
+  it('closes the main menu with Escape and returns focus to its button', async () => {
+    const { user } = renderEditor(<Rail />);
+    const trigger = screen.getByRole('button', { name: 'Editor Shell' });
+    await user.click(trigger);
+    await screen.findByRole('menu', { name: 'Editor Shell' });
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu', { name: 'Editor Shell' })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('sends a View command to the canvas', async () => {
+    const { user, editor } = renderEditor(<Rail />);
+    const commands: string[] = [];
+    editor.getState().registerCanvas((command) => commands.push(command));
+    await user.click(screen.getByRole('button', { name: 'Editor Shell' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'View' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Zoom In' }));
+    expect(commands).toEqual(['zoom-in']);
+  });
+
+  it('opens the keyboard shortcuts from Help', async () => {
+    const { user, editor } = renderEditor(
+      <>
+        <Rail />
+        <ShortcutsDialog />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Help' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Keyboard shortcuts' }));
+    expect(editor.getState().shortcutsOpen).toBe(true);
+    expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+  });
+});

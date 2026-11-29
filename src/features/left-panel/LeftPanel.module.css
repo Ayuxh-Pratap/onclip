@@ -111,6 +111,7 @@
   display: flex;
   gap: var(--space-2);
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
   height: var(--layout-row);
   padding: var(--space-1-5) var(--space-2);
@@ -128,13 +129,15 @@
     color var(--motion-state-change-duration) var(--motion-state-change-easing);
 }
 
-.row:hover {
+.row:hover:not([data-disabled]) {
   background-color: var(--color-fill-hover);
   color: var(--color-text-primary);
 }
 
 .row[aria-current='page'],
-.row[aria-pressed='true'] {
+.row[data-pressed],
+.row[data-pressed]:hover {
+  border-color: transparent;
   background-color: var(--color-fill-selected);
   color: var(--color-text-primary);
 }

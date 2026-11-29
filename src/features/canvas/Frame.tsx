@@ -1,5 +1,6 @@
 'use client';
 
+import { Toggle } from '@ui-sdk/react/toggle';
 import type { CanvasFrame } from '@/data';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import { frameTitleVisible } from './camera';
@@ -24,15 +25,13 @@ export function Frame({ frame }: { frame: CanvasFrame }) {
           <span className={styles.titleText}>{frame.name}</span>
         </div>
       ) : null}
-      <button
-        type="button"
+      <Toggle
         className={styles.card}
         aria-label={frame.name}
-        aria-pressed={selected}
-        tabIndex={selectable ? 0 : -1}
-        onClick={() => {
-          if (selectable) selectFrame(frame.id);
-        }}
+        pressed={selected}
+        disabled={!selectable}
+        // Pressing a selected frame keeps it selected; empty canvas clears the selection.
+        onPressedChange={() => selectFrame(frame.id)}
       />
       <div className={styles.ring} aria-hidden="true" />
     </div>

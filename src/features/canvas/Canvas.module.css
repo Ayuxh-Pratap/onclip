@@ -41,6 +41,14 @@
   cursor: default;
 }
 
+.card:hover:not([data-disabled]),
+.card[data-pressed],
+.card[data-disabled] {
+  border: 0;
+  background: var(--color-surface-card);
+  opacity: 1;
+}
+
 .panning .card {
   cursor: inherit;
 }

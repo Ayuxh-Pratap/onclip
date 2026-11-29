@@ -43,7 +43,7 @@ export function ModelMenu() {
         <Icon name="model" size="lg" className={styles.modelIcon} />
         <span className={styles.modelName}>{modelLabel(models, selection)}</span>
       </MenuTrigger>
-      <MenuSurface aria-label="Model and effort" side="top" align="start">
+      <MenuSurface side="top" align="start">
         <MenuSection>
           <MenuHeading>Model</MenuHeading>
           {models.map((model) =>
@@ -60,7 +60,7 @@ export function ModelMenu() {
                 <MenuSubRow data-checked={selection.modelId === model.id ? '' : undefined}>
                   {model.name}
                 </MenuSubRow>
-                <MenuSubSurface aria-label={`${model.name} effort`}>
+                <MenuSubSurface>
                   <MenuRadioGroup
                     value={selection.modelId === model.id ? (selection.effort ?? DEFAULT) : null}
                     onValueChange={(effort) => {

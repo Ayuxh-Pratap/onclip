@@ -6,6 +6,8 @@ import {
   ResizableHandle,
   ResizablePanel,
 } from '@ui-sdk/react/resizable';
+import { Button } from '@ui-sdk/react/button';
+import { Toggle } from '@ui-sdk/react/toggle';
 import { useEffect, useRef, useState } from 'react';
 import type { CanvasFrame, Page } from '@/data';
 import { Icon } from '@/design-system/icons';
@@ -43,7 +45,11 @@ export function Sections({ pages, frames }: SectionsProps) {
   useEffect(() => {
     const element = group.current;
     if (element === null) return;
-    const observer = new ResizeObserver(() => setPanelHeight(element.clientHeight));
+    // The exact height: the panel is often a half pixel tall, and a rounded one would put the
+    // split a fraction of a pixel off.
+    const observer = new ResizeObserver(() =>
+      setPanelHeight(element.getBoundingClientRect().height),
+    );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -52,18 +58,25 @@ export function Sections({ pages, frames }: SectionsProps) {
     if (panelHeight === 0) return;
     // As a share of the height just measured (see SidePanels for why not a pixel size).
     const share = toShare(pagesHeight(stored, panelHeight, content), panelHeight);
-    controller.setLayout([share, 100 - share]);
+    const apply = (): void => {
+      controller.setLayout([share, 100 - share]);
+    };
+    apply();
+    // And again on the next frame, once Resizable has re-measured its limits (see SidePanels).
+    const frame = requestAnimationFrame(apply);
+    return () => cancelAnimationFrame(frame);
   }, [controller, stored, panelHeight, content]);
 
   return (
     <Resizable
       ref={group}
+      aria-label="Pages and designs"
       orientation="vertical"
       controller={controller}
       className={styles.sections}
       onLayoutChange={(layout, details) => {
         if (details.reason !== 'drag' && details.reason !== 'step-key') return;
-        const total = group.current?.clientHeight ?? 0;
+        const total = group.current?.getBoundingClientRect().height ?? 0;
         const share = layout[0];
         if (total === 0 || share === undefined) return;
         store.getState().setPagesHeight((share / 100) * total, total);
@@ -85,13 +98,12 @@ export function Sections({ pages, frames }: SectionsProps) {
         <ul className={styles.list}>
           {pages.map((page) => (
             <li key={page.id}>
-              <button
-                type="button"
+              <Button
                 className={styles.row}
                 aria-current={page.id === currentPageId ? 'page' : undefined}
               >
                 <span className={styles.rowName}>{page.name}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -111,16 +123,15 @@ export function Sections({ pages, frames }: SectionsProps) {
         <ul className={styles.list} data-long="">
           {designs.map((frame) => (
             <li key={frame.id}>
-              <button
-                type="button"
+              <Toggle
                 className={styles.row}
                 title={frame.name}
-                aria-pressed={frame.id === selectedFrameId}
-                onClick={() => selectFrame(frame.id === selectedFrameId ? null : frame.id)}
+                pressed={frame.id === selectedFrameId}
+                onPressedChange={(pressed) => selectFrame(pressed ? frame.id : null)}
               >
                 <Icon name="browser" size="sm" />
                 <span className={styles.rowName}>{frame.name}</span>
-              </button>
+              </Toggle>
             </li>
           ))}
         </ul>

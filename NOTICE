@@ -1,0 +1,47 @@
+Editor Shell
+An independent rebuild of the editor shell of Onlook Studio as a Next.js application.
+
+This project is not the Onlook product and is not affiliated with or endorsed by Onlook.
+"Onlook" is the name and mark of its owner and is used here only to say where ported logic
+came from. No Onlook logo, wordmark, icon or other brand asset is included.
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+------------------------------------------------------------------------
+Onlook Studio
+https://github.com/onlook-dev/onlook
+Licensed under the Apache License, Version 2.0.
+
+Parts of this project are ports of logic from Onlook Studio's renderer, rewritten for this
+codebase. Each ported file names its origin in a comment at its top, and docs/provenance.md
+lists them all. The ported logic is:
+
+  - the canvas camera fit and the frame title and ring rules
+  - the side panel limits, the mode switch clearance and the canvas cover
+  - the Pages/Designs split
+  - the spring used by the toolbar fold and the toolbar preview cards
+  - the pinned prompt plan for the chat transcript
+  - the toolbar preview state and its texts
+  - the keyboard shortcut keys
+
+The sample project (its name, frames, transcript and models) is the sample data of Onlook
+Studio's design lab.
+
+------------------------------------------------------------------------
+@xyflow/system (React Flow)
+https://github.com/xyflow/xyflow
+Licensed under the MIT License. Copyright (c) 2019-2025 webkid GmbH.
+
+The arithmetic of getViewportForBounds, which Onlook Studio calls to fit its canvas, is
+reimplemented in src/features/canvas/camera.ts.
+
+------------------------------------------------------------------------
+Dependencies shipped in the built application
+
+  - UI SDK (@ui-sdk/core, @ui-sdk/react): Apache License 2.0
+  - Next.js, React, React DOM: MIT License
+  - Zustand: MIT License
+  - Lucide (lucide-react): ISC License
+  - Inter (@fontsource-variable/inter): SIL Open Font License 1.1
+
+Each package's own licence text is in its directory under node_modules.

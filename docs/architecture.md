@@ -101,14 +101,16 @@ transcript, model, effort and draft.
 
 ## Data layer
 
-`src/data/types.ts` defines the domain: `Project`, `Page`, `Design`,
-`CanvasFrame`, `TranscriptMessage`, `ModelOption`, `Usage`.
+`src/data/types.ts` defines the domain: `Project`, `Page`, `CanvasFrame`,
+`Artifact`, `TranscriptMessage`, `ModelOption`, `Usage`. The Designs list is
+the current page's frames, newest first; it is not a separate entity.
 `src/data/data-source.ts` defines the one interface components depend on:
 
 ```ts
 interface EditorDataSource {
   getSnapshot(): Promise<EditorSnapshot>; // everything the shell opens with
   sendMessage(input: SendMessageInput): Promise<TranscriptMessage>;
+  clearTranscript(): Promise<void>; // a new chat
   setModel(selection: ModelSelection): Promise<ModelSelection>;
 }
 ```
@@ -125,19 +127,20 @@ handlers because nothing in scope needs one.
 Each behaviour is a pure function ported from Onlook's source, with the React
 wiring next to it. `docs/provenance.md` maps every one to its origin.
 
-| Behaviour                         | Pure logic                           | Wiring                         |
-| --------------------------------- | ------------------------------------ | ------------------------------ |
-| Canvas camera fit                 | `canvas/camera.ts`                   | `canvas/Canvas.tsx`            |
-| Panel limits and switch clearance | `editor/panels.ts`                   | `editor/SidePanels.tsx`        |
-| Canvas cover                      | `editor/panels.ts`                   | toolbar, mode band             |
-| Pages/Designs split               | `left-panel/page-split.ts`           | `left-panel/Sections.tsx`      |
-| Design / Preview                  | `editor/store.ts`                    | `canvas/ModeSwitch.tsx`        |
-| Toolbar fold                      | `lib/spring.ts`, `canvas/fold.ts`    | `canvas/Toolbar.tsx`           |
-| Hide chrome, `d` / `p`            | `editor/shortcuts.ts`                | `editor/Shortcuts.tsx`         |
-| Pinned prompt                     | `chat/sticky-plan.ts`                | `chat/Transcript.tsx`          |
-| Tooltip timings                   | `design-system/ui/tooltip-warmth.ts` | `design-system/ui/Tooltip.tsx` |
-| Toolbar previews                  | `canvas/tool-preview.ts`             | `canvas/ToolPreview.tsx`       |
-| Frame chrome and ring             | `canvas/frame-geometry.ts`           | `canvas/Frame.tsx`             |
+| Behaviour                         | Pure logic                        | Wiring                           |
+| --------------------------------- | --------------------------------- | -------------------------------- |
+| Canvas camera fit                 | `canvas/camera.ts`                | `canvas/Canvas.tsx`              |
+| Panel limits and switch clearance | `editor/panels.ts`                | `editor/SidePanels.tsx`          |
+| Canvas cover                      | `editor/panels.ts`                | toolbar, mode band               |
+| Pages/Designs split               | `left-panel/page-split.ts`        | `left-panel/Sections.tsx`        |
+| Design / Preview                  | `editor/store.ts`                 | `canvas/ModeSwitch.tsx`          |
+| Toolbar fold                      | `lib/spring.ts`, `canvas/fold.ts` | `canvas/Toolbar.tsx`             |
+| Hide chrome, `d` / `p`            | `editor/shortcuts.ts`             | `editor/EditorShortcuts.tsx`     |
+| Pinned prompt                     | `chat/sticky-plan.ts`             | `chat/useStickyPrompt.ts`        |
+| Tooltip timings                   | tokens (`motion.tooltip-*`)       | `design-system/ui/Tip.tsx`       |
+| Toolbar previews                  | `canvas/tool-preview.ts`          | `canvas/ToolPreview.tsx`         |
+| Frame title and ring              | `canvas/camera.ts`                | `canvas/Frame.tsx`               |
+| Pixel widths over shares          | `lib/share.ts`                    | `SidePanels.tsx`, `Sections.tsx` |
 
 ## Test pyramid
 

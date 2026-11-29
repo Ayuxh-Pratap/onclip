@@ -21,7 +21,7 @@ export function HelpMenu() {
           <Icon name="help" />
         </MenuTrigger>
       </Tip>
-      <MenuSurface aria-label="Help menu" side="right" align="end" sideOffset={0}>
+      <MenuSurface side="right" align="end" sideOffset={0}>
         <MenuRow disabled>Help center</MenuRow>
         <MenuRow disabled>Report an issue</MenuRow>
         <MenuRow disabled>Request a feature</MenuRow>

@@ -1,6 +1,6 @@
 .card {
   position: absolute;
-  bottom: calc(100% + var(--space-1));
+  bottom: calc(100% + var(--space-1) + var(--size-border));
   z-index: var(--layer-over);
   width: var(--size-preview);
   padding: var(--space-2);

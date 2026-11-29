@@ -43,7 +43,7 @@ export function SidePanels({ start, end }: SidePanelsProps) {
   useEffect(() => {
     const element = group.current;
     if (element === null) return;
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    const observer = new ResizeObserver(() => setWidth(element.getBoundingClientRect().width));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -63,18 +63,27 @@ export function SidePanels({ start, end }: SidePanelsProps) {
     // last saw, which during a window resize is the old one.
     const startShare = toShare(RAIL + next.sidebar, width);
     const endShare = toShare(next.chat, width);
-    controller.setLayout([startShare, 100 - startShare - endShare, endShare]);
+    const apply = (): void => {
+      controller.setLayout([startShare, 100 - startShare - endShare, endShare]);
+    };
+    apply();
+    // And again on the next frame. When the group has just changed size, Resizable still holds
+    // its panels' pixel limits as shares of the old size until the frame ends, and clamps the
+    // first attempt to them.
+    const frame = requestAnimationFrame(apply);
+    return () => cancelAnimationFrame(frame);
   }, [controller, store, width, hidden, sidebarMax, chatMax]);
 
   return (
     <Resizable
       ref={group}
+      aria-label="Side panels"
       controller={controller}
       className={styles.group}
       data-hidden={hidden ? '' : undefined}
       onLayoutChange={(layout, details) => {
         if (details.reason !== 'drag' && details.reason !== 'step-key') return;
-        const total = group.current?.clientWidth ?? 0;
+        const total = group.current?.getBoundingClientRect().width ?? 0;
         const [startShare, , endShare] = layout;
         if (total === 0 || startShare === undefined || endShare === undefined) return;
         const { setPanelWidth } = store.getState();

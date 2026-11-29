@@ -39,7 +39,7 @@ export function LogoMenu() {
           <Mark />
         </MenuTrigger>
       </Tip>
-      <MenuSurface aria-label={`${PRODUCT_NAME} menu`} side="right" align="start" sideOffset={0}>
+      <MenuSurface side="right" align="start" sideOffset={0}>
         <MenuRow disabled shortcut="mod+,">
           Settings
         </MenuRow>

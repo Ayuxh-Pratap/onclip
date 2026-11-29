@@ -7,6 +7,9 @@ import {
 } from '@ui-sdk/core';
 import { ZOOM_BOUNDS } from './camera';
 
+/** How far one zoom step goes, as a factor. */
+export const ZOOM_STEP = 1.2;
+
 export interface CanvasOptions {
   /** Dragging pans from anywhere on the canvas, not only from empty space (the hand tool). */
   panAnywhere?: boolean;
@@ -42,6 +45,8 @@ export const canvasPrimitive = definePrimitive({
     return {
       viewport,
       panAnywhere: (): boolean => context.options().panAnywhere === true,
+      zoomIn: (): boolean => viewport.zoomBy(ZOOM_STEP),
+      zoomOut: (): boolean => viewport.zoomBy(1 / ZOOM_STEP),
       /** Moves the camera from code and shows the world. */
       place(value: Viewport): void {
         viewport.setViewport(value, { reason: 'imperative' });
@@ -80,4 +85,5 @@ export const canvasPrimitive = definePrimitive({
       live: live((state, { api }) => ({ style: api.viewport.style(state) })),
     }),
   }),
+  agent: { actions: ['zoomIn', 'zoomOut'] },
 });

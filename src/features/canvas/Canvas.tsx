@@ -11,9 +11,6 @@ import styles from './Canvas.module.css';
 import { canvasPrimitive } from './canvas-primitive';
 import { Frame } from './Frame';
 
-/** How far one zoom step goes, as a factor. */
-const ZOOM_STEP = 1.2;
-
 interface CanvasProps {
   frames: CanvasFrame[];
 }
@@ -50,8 +47,8 @@ export function Canvas({ frames }: CanvasProps) {
 
   const run = useEffectEvent((command: CanvasCommand): void => {
     const { viewport } = handle.api;
-    if (command === 'zoom-in') viewport.zoomBy(ZOOM_STEP);
-    else if (command === 'zoom-out') viewport.zoomBy(1 / ZOOM_STEP);
+    if (command === 'zoom-in') handle.api.zoomIn();
+    else if (command === 'zoom-out') handle.api.zoomOut();
     else if (command === 'zoom-actual') viewport.zoomTo(1);
     else if (command === 'zoom-fit') fit(shown);
     else {

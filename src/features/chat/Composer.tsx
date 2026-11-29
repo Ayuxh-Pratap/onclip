@@ -63,7 +63,7 @@ export function Composer() {
                   <Icon name="add" size="lg" />
                 </MenuTrigger>
               </Tip>
-              <MenuSurface aria-label="Add" side="top" align="start">
+              <MenuSurface side="top" align="start">
                 <MenuRow disabled>Add files or photos</MenuRow>
                 <MenuRow disabled>Slash commands</MenuRow>
               </MenuSurface>
