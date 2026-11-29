@@ -65,13 +65,13 @@
 
 .frame:hover > .ring,
 .frame[data-selected] > .ring,
-.card:focus-visible + .ring {
+:global([data-modality='keyboard']) .card:focus-visible + .ring {
   --ring-width: calc(var(--size-ring) / max(var(--frame-zoom), var(--layout-zoom-min)));
 
   border-color: var(--color-primary);
 }
 
-.card:focus-visible {
+:global([data-modality='keyboard']) .card:focus-visible {
   outline: none;
 }
 
@@ -297,4 +297,9 @@
   .tool {
     transition: none;
   }
+}
+
+/* The pointer tools are a group for assistive technology, and plain toolbar items for layout. */
+.toolGroup {
+  display: contents;
 }

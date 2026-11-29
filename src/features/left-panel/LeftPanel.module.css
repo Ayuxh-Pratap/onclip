@@ -165,7 +165,7 @@
 
 .split[data-hovering]::after,
 .split[data-dragging]::after,
-.split:focus-visible::after {
+:global([data-modality='keyboard']) .split:focus-visible::after {
   border-color: var(--color-text-tertiary);
 }
 

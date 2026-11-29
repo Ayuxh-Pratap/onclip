@@ -31,7 +31,10 @@ export function Frame({ frame }: { frame: CanvasFrame }) {
         pressed={selected}
         disabled={!selectable}
         // Pressing a selected frame keeps it selected; empty canvas clears the selection.
-        onPressedChange={() => selectFrame(frame.id)}
+        onPressedChange={(pressed, details) => {
+          if (pressed) selectFrame(frame.id);
+          else details.cancel();
+        }}
       />
       <div className={styles.ring} aria-hidden="true" />
     </div>

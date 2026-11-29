@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { uiSdkWarningsAfter } from '@/test/late-warnings';
 import { renderEditor } from '@/test/render-editor';
 import { ShortcutsDialog } from '@/features/editor/ShortcutsDialog';
 import { Rail } from './Rail';
@@ -43,6 +44,14 @@ describe('Rail', () => {
     await user.click(screen.getByRole('button', { name: 'Files' }));
     expect(editor.getState().leftView).toBe('files');
     expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('refuses to unpress the current view the way UI SDK expects, without a warning', async () => {
+    const { user } = renderEditor(<Rail />);
+    const warnings = await uiSdkWarningsAfter(() =>
+      user.click(screen.getByRole('button', { name: 'Files' })),
+    );
+    expect(warnings).toEqual([]);
   });
 
   it('switches view from the keyboard', async () => {

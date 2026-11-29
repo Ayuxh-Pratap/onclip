@@ -47,7 +47,8 @@ export function Canvas({ frames }: CanvasProps) {
 
   const run = useEffectEvent((command: CanvasCommand): void => {
     const { viewport } = handle.api;
-    if (command === 'zoom-in') handle.api.zoomIn();
+    if (command === 'focus') root.current?.focus({ preventScroll: true });
+    else if (command === 'zoom-in') handle.api.zoomIn();
     else if (command === 'zoom-out') handle.api.zoomOut();
     else if (command === 'zoom-actual') viewport.zoomTo(1);
     else if (command === 'zoom-fit') fit(shown);

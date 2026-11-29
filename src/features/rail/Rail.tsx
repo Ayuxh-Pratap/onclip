@@ -1,7 +1,7 @@
 'use client';
 
 import { Separator } from '@ui-sdk/react/separator';
-import { Toggle } from '@ui-sdk/react/toggle';
+import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
 import { Icon, type IconName } from '@/design-system/icons';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import type { LeftView } from '@/features/editor/store';
@@ -25,16 +25,21 @@ export function Rail() {
         <LogoMenu />
         <Separator className={styles.rule} />
       </div>
-      <div role="group" aria-label="Left panel view" className={styles.views}>
+      <ToggleGroup
+        aria-label="Left panel view"
+        orientation="vertical"
+        className={styles.views}
+        value={[leftView]}
+        // One of the two views is always shown: pressing the current one keeps it.
+        deselectable={false}
+        onValueChange={(value) => {
+          const next = VIEWS.find((item) => item.view === value[0]);
+          if (next !== undefined) setLeftView(next.view);
+        }}
+      >
         {VIEWS.map(({ view, label, icon }) => (
           <div key={view} className={styles.view}>
-            <Toggle
-              aria-label={label}
-              pressed={leftView === view}
-              // Pressing the current view keeps it: one of the two is always shown.
-              onPressedChange={() => setLeftView(view)}
-              className={styles.viewButton}
-            >
+            <Toggle value={view} aria-label={label} className={styles.viewButton}>
               <Icon name={icon} />
             </Toggle>
             <span aria-hidden="true" className={styles.caption}>
@@ -42,7 +47,7 @@ export function Rail() {
             </span>
           </div>
         ))}
-      </div>
+      </ToggleGroup>
       <div className={styles.foot}>
         <HelpMenu />
       </div>

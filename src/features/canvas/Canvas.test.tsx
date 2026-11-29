@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createSeedSnapshot } from '@/data/memory/seed';
+import { uiSdkWarningsAfter } from '@/test/late-warnings';
 import { renderEditor } from '@/test/render-editor';
 import { Canvas } from './Canvas';
 import { ModeBand } from './ModeSwitch';
@@ -54,6 +55,17 @@ describe('Canvas', () => {
     });
     await user.click(screen.getByRole('group', { name: 'Canvas' }));
     expect(editor.getState().selectedFrameId).toBeNull();
+  });
+
+  it('keeps a selected frame selected when it is pressed again, without a UI SDK warning', async () => {
+    const { user, editor } = renderEditor(<Canvas frames={frames} />, {
+      editor: { selectedFrameId: 'frame-4' },
+    });
+    const warnings = await uiSdkWarningsAfter(() =>
+      user.click(screen.getByRole('button', { name: 'Checkout' })),
+    );
+    expect(editor.getState().selectedFrameId).toBe('frame-4');
+    expect(warnings).toEqual([]);
   });
 
   it('does not select frames while the hand tool is chosen', () => {
@@ -153,6 +165,51 @@ describe('ToolbarDock', () => {
     const { user, editor } = renderEditor(<ToolbarDock />);
     await user.click(screen.getByRole('button', { name: 'Select' }));
     expect(editor.getState().tool).toBe('select');
+  });
+
+  it('refuses to unpress the current tool the way UI SDK expects, without a warning', async () => {
+    const { user } = renderEditor(<ToolbarDock />);
+    const warnings = await uiSdkWarningsAfter(() =>
+      user.click(screen.getByRole('button', { name: 'Select' })),
+    );
+    expect(screen.getByRole('button', { name: 'Select' })).toHaveAttribute('aria-pressed', 'true');
+    expect(warnings).toEqual([]);
+  });
+
+  it('groups the pointer tools, of which one is always chosen', () => {
+    renderEditor(<ToolbarDock />);
+    const group = screen.getByRole('group', { name: 'Pointer tools' });
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Select', 'Pan']);
+  });
+
+  it('hands focus back to the canvas after a tool is chosen with the pointer', async () => {
+    const { user } = renderEditor(
+      <>
+        <Canvas frames={frames} />
+        <ToolbarDock />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Pan' }));
+    expect(screen.getByRole('group', { name: 'Canvas' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Pan' }));
+    expect(screen.getByRole('group', { name: 'Canvas' })).toHaveFocus();
+  });
+
+  it('keeps focus on a tool chosen from the keyboard', async () => {
+    const { user, editor } = renderEditor(
+      <>
+        <Canvas frames={frames} />
+        <ToolbarDock />
+      </>,
+    );
+    screen.getByRole('button', { name: 'Pan' }).focus();
+    await user.keyboard('{Enter}');
+    expect(editor.getState().tool).toBe('pan');
+    expect(screen.getByRole('button', { name: 'Pan' })).toHaveFocus();
   });
 
   it('has one tab stop and moves between controls with the arrow keys', async () => {

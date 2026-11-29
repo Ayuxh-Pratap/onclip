@@ -1,6 +1,8 @@
 'use client';
 
 import { useShortcut } from '@ui-sdk/react/shortcuts';
+import { useEffect } from 'react';
+import { watchFocusModality } from '@/lib/focus-modality';
 import { useEditorStoreApi } from './EditorStoreProvider';
 import { SHORTCUTS, type ShortcutId } from './shortcuts';
 import type { EditorStore } from './store';
@@ -35,5 +37,7 @@ const IDS = Object.keys(SHORTCUTS) as ShortcutId[];
  * keys, keeps bare letters out of text fields, and pauses them while a modal is open.
  */
 export function EditorShortcuts() {
+  // The focus ring is drawn only while the person moves focus with the keyboard.
+  useEffect(() => watchFocusModality(document), []);
   return IDS.map((id) => <Shortcut key={id} id={id} />);
 }

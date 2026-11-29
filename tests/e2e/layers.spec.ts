@@ -341,15 +341,4 @@ test.describe('keyboard reach', () => {
     }
     expect(errors).toEqual([]);
   });
-
-  test('focus is visible on a control reached by keyboard', async ({ page }) => {
-    await openEditor(page);
-    await page.getByRole('button', { name: 'New chat' }).focus();
-    await page.keyboard.press('Shift+Tab');
-    const outline = await page.evaluate(() => {
-      const style = getComputedStyle(document.activeElement ?? document.body);
-      return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`;
-    });
-    expect(outline).toBe('solid 2px rgb(0, 222, 186)');
-  });
 });

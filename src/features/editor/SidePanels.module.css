@@ -45,7 +45,7 @@
 
 .handle[data-hovering]::after,
 .handle[data-dragging]::after,
-.handle:focus-visible::after {
+:global([data-modality='keyboard']) .handle:focus-visible::after {
   background: var(--color-text-tertiary);
 }
 

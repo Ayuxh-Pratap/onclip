@@ -34,7 +34,16 @@ body {
   scrollbar-color: var(--color-surface-raised) transparent;
 }
 
+/*
+ * The focus ring is for keyboard navigation only (DESIGN.md, "Focus"). The root element is
+ * marked while the person moves focus with Tab or the arrow keys (src/lib/focus-modality.ts);
+ * a click, a shortcut or typing in a field draws no ring.
+ */
 :focus-visible {
+  outline: none;
+}
+
+[data-modality='keyboard'] :focus-visible:not(input, textarea) {
   outline: var(--size-rule) solid var(--color-primary);
   outline-offset: var(--size-border);
 }

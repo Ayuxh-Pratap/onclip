@@ -1,6 +1,6 @@
 'use client';
 
-import { Toggle } from '@ui-sdk/react/toggle';
+import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@ui-sdk/react/toolbar';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/design-system/icons';
@@ -56,6 +56,7 @@ export function ToolbarDock() {
   );
   const tool = useEditor((state) => state.tool);
   const setTool = useEditor((state) => state.setTool);
+  const runCanvasCommand = useEditor((state) => state.runCanvasCommand);
   const folded = useEditor((state) => state.mode === 'preview');
 
   const bar = useRef<HTMLDivElement>(null);
@@ -111,20 +112,36 @@ export function ToolbarDock() {
           if (id !== null) setPreview((state) => pressPreview(state, id));
         }}
       >
-        {WORKING_TOOLS.map(({ tool: value, label, icon }) => (
-          <Toggle
-            key={value}
-            aria-label={label}
-            aria-describedby={describedBy(value)}
-            pressed={tool === value}
-            // One tool is always chosen: pressing the current one keeps it.
-            onPressedChange={() => setTool(value)}
-            className={styles.tool}
-            {...{ [PREVIEW_ATTRIBUTE]: value }}
-          >
-            <Icon name={icon} />
-          </Toggle>
-        ))}
+        <ToggleGroup
+          aria-label="Pointer tools"
+          className={styles.toolGroup}
+          value={[tool]}
+          // One tool is always chosen: pressing the current one keeps it.
+          deselectable={false}
+          onValueChange={(value) => {
+            const next = WORKING_TOOLS.find((item) => item.tool === value[0]);
+            if (next !== undefined) setTool(next.tool);
+          }}
+          onClick={(event) => {
+            // A tool chosen with the pointer hands focus back to the canvas, so the next key
+            // goes to the canvas and no focus ring is left on the tool. A keyboard press
+            // (detail 0) keeps focus where the person is.
+            if (event.detail > 0) runCanvasCommand('focus');
+          }}
+        >
+          {WORKING_TOOLS.map(({ tool: value, label, icon }) => (
+            <Toggle
+              key={value}
+              value={value}
+              aria-label={label}
+              aria-describedby={describedBy(value)}
+              className={styles.tool}
+              {...{ [PREVIEW_ATTRIBUTE]: value }}
+            >
+              <Icon name={icon} />
+            </Toggle>
+          ))}
+        </ToggleGroup>
         <Fold folded={folded} shownMargin={-tokens.size.border} divided>
           <ToolbarSeparator className={styles.divider} />
           {DRAWING_TOOLS.map(({ id, label, icon }) => (

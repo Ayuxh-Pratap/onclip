@@ -18,8 +18,9 @@ export const CANVAS_COMMANDS = [
   'zoom-actual',
   'zoom-fit',
   'zoom-selection',
+  'focus',
 ] as const;
-/** What the menus and shortcuts can ask of the canvas camera. */
+/** What the menus, shortcuts and tools can ask of the canvas: move its camera, or take focus. */
 export type CanvasCommand = (typeof CANVAS_COMMANDS)[number];
 
 export const TOOLS = ['select', 'pan', 'browser', 'text', 'artifact'] as const;
