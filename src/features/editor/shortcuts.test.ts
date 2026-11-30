@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { SHORTCUT_GROUPS, SHORTCUTS, shortcutKeys, type ShortcutId } from './shortcuts';
+import {
+  SHORTCUT_GROUPS,
+  SHORTCUTS,
+  shortcutColumns,
+  shortcutKeys,
+  type ShortcutId,
+} from './shortcuts';
+
+describe('the shortcuts in two columns', () => {
+  it('keeps the groups in order, each once, and splits where the columns come out nearest', () => {
+    const [left, right] = shortcutColumns(SHORTCUT_GROUPS);
+    expect([...left, ...right]).toEqual([...SHORTCUT_GROUPS]);
+    expect(left.map((group) => group.title)).toEqual(['Workspace', 'Mode', 'Tools', 'Playback']);
+    expect(right.map((group) => group.title)).toEqual(['Edit', 'Timeline']);
+  });
+
+  it('puts a single group in the first column', () => {
+    const one = [{ title: 'Only', ids: ['mode.edit'] as const }];
+    expect(shortcutColumns(one)).toEqual([one, []]);
+  });
+});
 
 const ids = Object.keys(SHORTCUTS) as ShortcutId[];
 

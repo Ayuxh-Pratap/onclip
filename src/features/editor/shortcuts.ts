@@ -50,8 +50,8 @@ const definitions = {
   'edit.split': { keys: 's', description: 'Split at the playhead' },
   'edit.title': { keys: 't', description: 'Add a title' },
   'edit.duplicate': { keys: 'mod+d', description: 'Duplicate the clip' },
-  'edit.delete': { keys: 'delete', description: 'Delete the clip' },
-  'edit.delete-alt': { keys: 'backspace', description: 'Delete the clip' },
+  'edit.delete': { keys: 'delete', description: 'Delete the clips or the marker' },
+  'edit.delete-alt': { keys: 'backspace', description: 'Delete the clips or the marker' },
   'edit.ripple-delete': {
     keys: 'shift+delete',
     description: 'Delete the clip and close the gap on its track',
@@ -62,22 +62,22 @@ const definitions = {
   },
   'edit.nudge-back': {
     keys: 'alt+arrowleft',
-    description: 'Move the clips a frame earlier',
+    description: 'Move the clips or the marker a frame earlier',
     repeat: true,
   },
   'edit.nudge-forward': {
     keys: 'alt+arrowright',
-    description: 'Move the clips a frame later',
+    description: 'Move the clips or the marker a frame later',
     repeat: true,
   },
   'edit.nudge-back-second': {
     keys: 'alt+shift+arrowleft',
-    description: 'Move the clips a second earlier',
+    description: 'Move the clips or the marker a second earlier',
     repeat: true,
   },
   'edit.nudge-forward-second': {
     keys: 'alt+shift+arrowright',
-    description: 'Move the clips a second later',
+    description: 'Move the clips or the marker a second later',
     repeat: true,
   },
   'edit.copy': { keys: 'mod+c', description: 'Copy the clips' },
@@ -146,3 +146,28 @@ export const SHORTCUT_GROUPS: readonly { title: string; ids: readonly ShortcutId
     ids: ['marker.add', 'marker.next', 'marker.previous', 'zoom.in', 'zoom.out'],
   },
 ];
+
+type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
+
+/**
+ * The groups in two columns for the shortcuts list, in order: the split falls where the two
+ * columns are nearest in height, counting a group's title as a row.
+ */
+export function shortcutColumns<T extends Pick<ShortcutGroup, 'ids'>>(
+  groups: readonly T[],
+): [T[], T[]] {
+  const rows = groups.map((group) => group.ids.length + 1);
+  const total = rows.reduce((sum, count) => sum + count, 0);
+  let best = groups.length;
+  let gap = Infinity;
+  let above = 0;
+  for (let index = 1; index <= groups.length; index += 1) {
+    above += rows[index - 1] ?? 0;
+    const difference = Math.abs(total - 2 * above);
+    if (difference < gap) {
+      gap = difference;
+      best = index;
+    }
+  }
+  return [groups.slice(0, best), groups.slice(best)];
+}

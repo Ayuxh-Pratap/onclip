@@ -204,6 +204,7 @@ spacing:
     dock-bar: 38px
     dock-bar-centred: 900px
     dock-bar-zoom-slider: 770px
+    shortcuts: 760px
     track-header: 112px
     lane: 32px
     track-header-compact: 36px
