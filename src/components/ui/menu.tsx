@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  MenuCheckboxItem as MenuCheckboxItemRoot,
   MenuContent as MenuContentRoot,
+  MenuContextTrigger as MenuContextTriggerRoot,
   MenuGroup as MenuGroupRoot,
   MenuGroupLabel as MenuGroupLabelRoot,
   MenuItem as MenuItemRoot,
@@ -30,7 +32,8 @@ const GAP = tokens.space['1'];
 
 type WithLabel<T> = Omit<T, 'children'> & { children: ReactNode };
 
-const SURFACE = cn(
+/** A floating list's surface, shared with Select. */
+export const MENU_SURFACE = cn(
   'min-w-menu p-1',
   'rounded-md border-(length:--spacing-border) border-border bg-scrim shadow-float',
   'text-body text-text-secondary',
@@ -40,7 +43,8 @@ const SURFACE = cn(
   'data-ending-style:motion-surface-exit motion-reduce:transition-none',
 );
 
-const ITEM = cn(
+/** A row in a floating list, shared with Select. */
+export const MENU_ITEM = cn(
   'flex h-control-lg min-h-0 w-full cursor-default items-center gap-2 px-2 py-1-5',
   'rounded-sm border-0 bg-transparent text-start text-body text-text-secondary',
   'data-highlighted:bg-fill-hover data-highlighted:text-text-primary',
@@ -54,7 +58,8 @@ const ITEM = cn(
 );
 
 const LABEL = 'min-w-0 flex-1 truncate';
-const TRAILING = 'ms-auto inline-flex flex-none';
+// `static`: UI SDK's default stylesheet places the indicator absolutely, at the row's start.
+const TRAILING = 'static ms-auto inline-flex flex-none';
 
 /** The control that opens the menu. Give it an `aria-label` when it holds only an icon. */
 export function MenuTrigger({
@@ -67,15 +72,15 @@ export function MenuTrigger({
 }
 
 export function MenuContent({ className, ...props }: Styled<typeof MenuContentRoot>) {
-  return <MenuContentRoot sideOffset={GAP} {...props} className={cn(SURFACE, className)} />;
+  return <MenuContentRoot sideOffset={GAP} {...props} className={cn(MENU_SURFACE, className)} />;
 }
 
 export function MenuSubContent({ className, ...props }: Styled<typeof MenuSubContentRoot>) {
-  return <MenuSubContentRoot sideOffset={GAP} {...props} className={cn(SURFACE, className)} />;
+  return <MenuSubContentRoot sideOffset={GAP} {...props} className={cn(MENU_SURFACE, className)} />;
 }
 
 export function MenuItem({ className, ...props }: Styled<typeof MenuItemRoot>) {
-  return <MenuItemRoot {...props} className={cn(ITEM, className)} />;
+  return <MenuItemRoot {...props} className={cn(MENU_ITEM, className)} />;
 }
 
 /** The row that opens a submenu, with a chevron at its end. */
@@ -85,7 +90,7 @@ export function MenuSubTrigger({
   ...props
 }: WithLabel<Styled<typeof MenuSubTriggerRoot>>) {
   return (
-    <MenuSubTriggerRoot {...props} className={cn(ITEM, className)}>
+    <MenuSubTriggerRoot {...props} className={cn(MENU_ITEM, className)}>
       <span className={LABEL}>{children}</span>
       <Icon name="chevronRight" size="md" className={TRAILING} />
     </MenuSubTriggerRoot>
@@ -99,7 +104,7 @@ export function MenuRadioItem({
   ...props
 }: WithLabel<Styled<typeof MenuRadioItemRoot>>) {
   return (
-    <MenuRadioItemRoot {...props} className={cn(ITEM, className)}>
+    <MenuRadioItemRoot {...props} className={cn(MENU_ITEM, className)}>
       <span className={LABEL}>{children}</span>
       <MenuItemIndicator className={TRAILING}>
         <Icon name="check" size="md" />
@@ -138,4 +143,28 @@ export function MenuGroupLabel({ className, ...props }: Styled<typeof MenuGroupL
       className={cn('px-2 pt-2 pb-1 text-hint text-text-tertiary', className)}
     />
   );
+}
+
+/** One setting that turns on and off, with a check at its end while on. The menu stays open. */
+export function MenuCheckboxItem({
+  className,
+  children,
+  ...props
+}: WithLabel<Styled<typeof MenuCheckboxItemRoot>>) {
+  return (
+    <MenuCheckboxItemRoot {...props} className={cn(MENU_ITEM, className)}>
+      <span className={LABEL}>{children}</span>
+      <MenuItemIndicator className={TRAILING}>
+        <Icon name="check" size="md" />
+      </MenuItemIndicator>
+    </MenuCheckboxItemRoot>
+  );
+}
+
+/**
+ * An area whose right-click, long press, Shift+F10 or context-menu key opens the menu. It has no
+ * look of its own: it wraps what it belongs to. Give it a tab stop when nothing inside has one.
+ */
+export function MenuContextTrigger({ className, ...props }: Styled<typeof MenuContextTriggerRoot>) {
+  return <MenuContextTriggerRoot {...props} className={cn('outline-none', className)} />;
 }

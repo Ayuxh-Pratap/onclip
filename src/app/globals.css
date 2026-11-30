@@ -51,8 +51,15 @@
     line-height: var(--text-body--line-height);
     font-weight: var(--text-body--font-weight);
     -webkit-font-smoothing: antialiased;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-surface-raised) transparent;
+  }
+
+  /* No native scrollbar anywhere: scrolling regions draw their own (ScrollArea). */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
   }
 }
 

@@ -17,11 +17,19 @@ import type { Styled } from './types';
  */
 export { Dialog, DialogTrigger } from '@ui-sdk/react/dialog';
 
-/** The dialog's surface, over a scrim. Give it a width in `className`. */
-export function DialogContent({ className, children, ...props }: Styled<typeof DialogContentRoot>) {
+/**
+ * The dialog's surface, over a scrim. Give it a width in `className`; `backdropClassName` adds to
+ * the scrim.
+ */
+export function DialogContent({
+  className,
+  backdropClassName,
+  children,
+  ...props
+}: Styled<typeof DialogContentRoot> & { backdropClassName?: string }) {
   return (
     <>
-      <DialogBackdrop className="bg-scrim" />
+      <DialogBackdrop className={cn('bg-scrim', backdropClassName)} />
       <DialogContentRoot
         {...props}
         className={cn(

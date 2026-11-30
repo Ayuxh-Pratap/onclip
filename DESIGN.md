@@ -8,6 +8,7 @@ description: >-
 colors:
   primary: '#00deba'
   on-primary: '#000000'
+  primary-tint: 'rgba(0, 222, 186, 0.12)'
   ground: '#262626'
   panel: '#060606'
   scrim: 'rgba(0, 0, 0, 0.85)'
@@ -33,6 +34,22 @@ colors:
     key: 'rgba(255, 255, 255, 0.12)'
   shadow: 'rgba(0, 0, 0, 0.5)'
   danger: '#ff8ba7'
+  kind:
+    text: '#a593ff'
+    caption: '#5fb2ff'
+    voice: '#ff9f6b'
+    music: '#f2cf5b'
+    text-fill: 'rgba(165, 147, 255, 0.2)'
+    caption-fill: 'rgba(95, 178, 255, 0.2)'
+    voice-fill: 'rgba(255, 159, 107, 0.2)'
+    music-fill: 'rgba(242, 207, 91, 0.2)'
+    text-edge: 'rgba(165, 147, 255, 0.55)'
+    caption-edge: 'rgba(95, 178, 255, 0.55)'
+    voice-edge: 'rgba(255, 159, 107, 0.55)'
+    music-edge: 'rgba(242, 207, 91, 0.55)'
+  player:
+    frame: '#000000'
+    title-box: 'rgba(0, 0, 0, 0.55)'
 typography:
   body:
     fontFamily: Inter Variable
@@ -134,6 +151,21 @@ spacing:
     preview-art-width: 112px
     preview-art-height: 80px
     preview-rise: 6px
+    trim-zone: 6px
+    playhead-head-width: 9px
+    playhead-head-height: 11px
+    timecode: 128px
+    zoom-slider: 72px
+    scrollbar: 6px
+    switch-width: 26px
+    switch-height: 16px
+    switch-thumb: 12px
+    switch-travel: 10px
+    prop-label: 68px
+    swatch: 14px
+    progress: 3px
+    thumb: 60px
+    chooser: 248px
   layout:
     rail: 60px
     sidebar: 259px
@@ -166,6 +198,27 @@ spacing:
     zoom-max: 4
     zoom-fit-max: 0.9
     frame-title-min-zoom: 0.18
+    dock: 252px
+    dock-min: 160px
+    dock-max: 440px
+    dock-bar: 38px
+    dock-bar-centred: 900px
+    dock-bar-zoom-slider: 770px
+    track-header: 112px
+    lane: 32px
+    track-header-compact: 36px
+    export-panel: 360px
+    ruler: 22px
+    stage-inset: 24px
+    frame-chrome: 22px
+    snap-distance: 8px
+    follow-margin: 60px
+    edge-fade: 24px
+    timeline-tail: 200px
+    timeline-zoom: 30
+    timeline-zoom-min: 8
+    timeline-zoom-max: 140
+    timeline-zoom-step: 1.25
 motion:
   state-change:
     duration: 100ms
@@ -206,6 +259,7 @@ extensions:
     rest: 0.002
   opacity:
     disabled: 0.5
+    drag: 0.8
     hidden: 0
   scale:
     pop: 0.95
@@ -369,6 +423,44 @@ components:
   divider-soft:
     backgroundColor: '{colors.hairline}'
     height: '{spacing.size.hairline}'
+  clip-text:
+    backgroundColor: '{colors.kind.text-fill}'
+    rounded: '{rounded.sm}'
+  clip-caption:
+    backgroundColor: '{colors.kind.caption-fill}'
+    rounded: '{rounded.sm}'
+  clip-voice:
+    backgroundColor: '{colors.kind.voice-fill}'
+    rounded: '{rounded.sm}'
+  clip-music:
+    backgroundColor: '{colors.kind.music-fill}'
+    rounded: '{rounded.sm}'
+  clip-text-edge:
+    backgroundColor: '{colors.kind.text-edge}'
+  clip-caption-edge:
+    backgroundColor: '{colors.kind.caption-edge}'
+  clip-voice-edge:
+    backgroundColor: '{colors.kind.voice-edge}'
+  clip-music-edge:
+    backgroundColor: '{colors.kind.music-edge}'
+  track-text:
+    backgroundColor: '{colors.kind.text}'
+    size: '{spacing.size.dot}'
+  track-caption:
+    backgroundColor: '{colors.kind.caption}'
+    size: '{spacing.size.dot}'
+  track-voice:
+    backgroundColor: '{colors.kind.voice}'
+    size: '{spacing.size.dot}'
+  track-music:
+    backgroundColor: '{colors.kind.music}'
+    size: '{spacing.size.dot}'
+  player-frame:
+    backgroundColor: '{colors.player.frame}'
+    textColor: '{colors.text.primary}'
+  player-title-box:
+    backgroundColor: '{colors.player.title-box}'
+    rounded: '{rounded.sm}'
 ---
 
 # onclip
@@ -400,6 +492,13 @@ The palette is neutral greys on two surfaces, plus one accent.
   popover. `surface.bubble` is a user's message. `surface.raised` is a pill
   button resting on a panel. `surface.sketch` is the paper inside a toolbar
   preview's drawing.
+- **Clip kinds:** each kind of clip on the timeline has one colour: titles
+  `kind.text` (`#a593ff`), captions `kind.caption` (`#5fb2ff`), voiceover
+  `kind.voice` (`#ff9f6b`), music `kind.music` (`#f2cf5b`). Video stays grey.
+  A clip is tinted with its colour at 20% (`kind.*-fill`) and edged at 55%
+  (`kind.*-edge`). These colours mark kinds only; they are never an accent.
+- **Player:** the video frame is `player.frame` (black); a boxed title sits
+  on `player.title-box`.
 - **Text:** `text.primary` for content, `text.secondary` for supporting labels
   and menu items, `text.tertiary` for idle icons, idle rows and a user's own
   message, `text.muted` for timestamps and placeholders.
@@ -408,7 +507,7 @@ The palette is neutral greys on two surfaces, plus one accent.
   tool or rail button), `fill.key` (a keycap).
 - **Lines:** `border` separates regions and outlines floating surfaces.
   `hairline` separates groups inside a menu.
-- **Inverse (`#ffffff` on `#000000`):** the one primary button, Start.
+- **Inverse (`#ffffff` on `#000000`):** the one primary button, Export, and the play button.
 - **Danger (`#ff8ba7`):** error text and invalid fields.
 
 `text.muted` on `panel` measures 3.2:1 and is used only for timestamps
@@ -433,9 +532,16 @@ colour, not size.
 
 ## Layout
 
-A full-window canvas with everything else laid over it. Panels cover the
-canvas; they do not shrink it, so hiding a panel never moves what is on the
-canvas.
+A full-window ground with everything else laid over it. Panels cover the
+ground; they do not shrink it. The player sits in the part of the ground the
+panels and the timeline leave uncovered, and fits its frame there.
+
+The timeline is a dock along the bottom. It runs from the rail to the chat
+panel, under the left panel and the player; the rail and the chat stay full
+height. It opens 252px tall and may be dragged between 160 and 440px. Its bar
+is 38px, its ruler 22px, each track 32px, and the track names take 112px. One
+second is 30px wide at the opening zoom, and the zoom runs from 8 to 140px per
+second in steps of 1.25. A dragged clip snaps to an edge within 8px.
 
 Spacing is a 2-pixel grid, named by multiples of 4px (`spacing.1` is 4px,
 `spacing.0-5` is 2px). `spacing.size` holds the sizes of things: a control is
@@ -444,7 +550,7 @@ the window:
 
 - The rail is 60px. The left panel opens at 259px and may be dragged between
   200 and 480px; the chat panel opens at 307px and may be dragged between 280
-  and 800px. Neither may come within 12px of the Design/Preview switch.
+  and 800px. Neither may come within 12px of the Edit/Preview switch.
 - The mode band is 56px tall; a panel's header is 42px, so one line runs the
   width of the window.
 - The canvas fits its frames into the area the panels leave uncovered, keeping
@@ -452,6 +558,13 @@ the window:
 - The Pages list takes what its rows need, up to 40% of the panel, and never
   less than 72px; the Designs list takes the rest.
 - A frame shows its title only at a zoom of 0.18 or more.
+
+## Scrollbars
+
+No native scrollbar shows anywhere. A scrolling region draws its own: a 6px
+track laid over the edge of the content, with a rounded `fill.pressed` thumb
+that lifts to `text.muted` under the pointer. It shows while the pointer is
+over the region or while it scrolls.
 
 ## Elevation & Depth
 
@@ -476,10 +589,9 @@ Motion is short and physical, and nothing loops.
 - A tooltip waits 200ms, then enters in 165ms on a decelerating curve. Within
   450ms of another tooltip closing it opens at once, with no entrance. It
   leaves 100ms after the pointer does, so the pointer can cross a gap.
-- The toolbar's tool groups fold away in Preview on a spring (stiffness 380,
-  damping 34), not a timed curve, so a quick reversal keeps its momentum.
-- A toolbar preview card opens at once, follows the pointer between tools on
-  the same spring, and closes 140ms after the pointer leaves.
+- Motion that follows the hand or can be reversed mid-way runs on a spring
+  (stiffness 380, damping 34), not a timed curve, so a quick reversal keeps its
+  momentum.
 - With `prefers-reduced-motion`, springs and entrances are skipped: every
   change lands in one frame.
 
@@ -502,7 +614,7 @@ Focus is shown to someone using the keyboard and to no one else.
 - **Tone of voice:** plain and brief. Labels name the thing; they do not sell
   it.
 - **Capitalization:** sentence case for labels, tooltips and menu items.
-- **Button and action labels:** one or two words naming the outcome: "Start",
+- **Button and action labels:** one or two words naming the outcome: "Export",
   "New page", "New chat".
 - **Empty, loading and error states:** say what belongs here and how to add it.
 - **Numbers and units:** durations as seconds with one decimal ("14.0s");

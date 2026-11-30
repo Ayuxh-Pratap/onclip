@@ -10,6 +10,7 @@
   /* colours: bg-panel, text-text-primary, border-border */
   --color-primary: #00deba;
   --color-on-primary: #000000;
+  --color-primary-tint: rgb(0 222 186 / 0.12);
   --color-ground: #262626;
   --color-panel: #060606;
   --color-scrim: rgb(0 0 0 / 0.85);
@@ -32,6 +33,20 @@
   --color-fill-key: rgb(255 255 255 / 0.12);
   --color-shadow: rgb(0 0 0 / 0.5);
   --color-danger: #ff8ba7;
+  --color-kind-text: #a593ff;
+  --color-kind-caption: #5fb2ff;
+  --color-kind-voice: #ff9f6b;
+  --color-kind-music: #f2cf5b;
+  --color-kind-text-fill: rgb(165 147 255 / 0.2);
+  --color-kind-caption-fill: rgb(95 178 255 / 0.2);
+  --color-kind-voice-fill: rgb(255 159 107 / 0.2);
+  --color-kind-music-fill: rgb(242 207 91 / 0.2);
+  --color-kind-text-edge: rgb(165 147 255 / 0.55);
+  --color-kind-caption-edge: rgb(95 178 255 / 0.55);
+  --color-kind-voice-edge: rgb(255 159 107 / 0.55);
+  --color-kind-music-edge: rgb(242 207 91 / 0.55);
+  --color-player-frame: #000000;
+  --color-player-title-box: rgb(0 0 0 / 0.55);
 
   /* typography: font-sans, and text-body for size, line height and weight */
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -116,6 +131,21 @@
   --spacing-preview-art-width: 112px;
   --spacing-preview-art-height: 80px;
   --spacing-preview-rise: 6px;
+  --spacing-trim-zone: 6px;
+  --spacing-playhead-head-width: 9px;
+  --spacing-playhead-head-height: 11px;
+  --spacing-timecode: 128px;
+  --spacing-zoom-slider: 72px;
+  --spacing-scrollbar: 6px;
+  --spacing-switch-width: 26px;
+  --spacing-switch-height: 16px;
+  --spacing-switch-thumb: 12px;
+  --spacing-switch-travel: 10px;
+  --spacing-prop-label: 68px;
+  --spacing-swatch: 14px;
+  --spacing-progress: 3px;
+  --spacing-thumb: 60px;
+  --spacing-chooser: 248px;
   --spacing-rail: 60px;
   --spacing-sidebar: 259px;
   --spacing-sidebar-min: 200px;
@@ -141,6 +171,23 @@
   --spacing-preview-blur: 4px;
   --spacing-composer-field: 80px;
   --spacing-pin-fade: 48px;
+  --spacing-dock: 252px;
+  --spacing-dock-min: 160px;
+  --spacing-dock-max: 440px;
+  --spacing-dock-bar: 38px;
+  --spacing-dock-bar-centred: 900px;
+  --spacing-dock-bar-zoom-slider: 770px;
+  --spacing-track-header: 112px;
+  --spacing-lane: 32px;
+  --spacing-track-header-compact: 36px;
+  --spacing-export-panel: 360px;
+  --spacing-ruler: 22px;
+  --spacing-stage-inset: 24px;
+  --spacing-frame-chrome: 22px;
+  --spacing-snap-distance: 8px;
+  --spacing-follow-margin: 60px;
+  --spacing-edge-fade: 24px;
+  --spacing-timeline-tail: 200px;
 
   /* elevation: shadow-float */
   --shadow-float: 0 4px 10px 0 var(--color-shadow);
@@ -154,6 +201,10 @@
   --layout-zoom-max: 4;
   --layout-zoom-fit-max: 0.9;
   --layout-frame-title-min-zoom: 0.18;
+  --layout-timeline-zoom: 30;
+  --layout-timeline-zoom-min: 8;
+  --layout-timeline-zoom-max: 140;
+  --layout-timeline-zoom-step: 1.25;
 
   /* motion: use the motion-* utilities below */
   --motion-state-change-duration: 100ms;
@@ -183,6 +234,7 @@
 
   /* opacity, scale, stroke and stacking: opacity-(--opacity-disabled), z-(--layer-panel) */
   --opacity-disabled: 0.5;
+  --opacity-drag: 0.8;
   --opacity-hidden: 0;
   --scale-pop: 0.95;
   --stroke-icon: 1.5;
