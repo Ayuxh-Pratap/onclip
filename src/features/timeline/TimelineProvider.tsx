@@ -29,11 +29,13 @@ import { useDataSource } from '@/data/DataSourceProvider';
 import { useAgentBridge } from '@/features/agent/AgentBridgeProvider';
 import {
   addMedia,
+  clipsUsing,
   copyClips,
   editCue,
   moveClips,
   moveToTrack,
   pasteClips,
+  removeClipsUsing,
   rippleDelete,
   setClipField,
 } from './editing';
@@ -46,7 +48,12 @@ import {
   renameMarker,
 } from './markers';
 import { nextRate } from './playback';
-import { createTimelineStore, selectedClipIds, type TimelineStore } from './store';
+import {
+  createTimelineStore,
+  selectedClipIds,
+  selectedMarkerId,
+  type TimelineStore,
+} from './store';
 import type { TimelineApi, TimelineCommands, TrackSwitch } from './timeline-primitive';
 import {
   addBlank,
@@ -506,10 +513,28 @@ export function useTimelineActions() {
       splitAt: (clip: string, time: number, event?: Event) =>
         attempt(() => commands.split(clip, time), 'split', event),
       duplicate: (event?: Event) => attempt(() => commands.duplicate(), 'duplicate', event),
-      remove: (event?: Event) => attempt(() => commands.remove(), 'remove', event),
+      /** Deletes the chosen clips, or the chosen marker. */
+      remove: (event?: Event) => {
+        const marker = selectedMarkerId(state().selection);
+        if (marker !== null) return attempt(() => commands.removeMarker(marker), 'remove', event);
+        return attempt(() => commands.remove(), 'remove', event);
+      },
       rippleDelete: (event?: Event) => attempt(() => commands.rippleDelete(), 'remove', event),
-      nudge: (seconds: number, event?: Event) =>
-        attempt(() => commands.nudge(seconds), 'nudge', event),
+      /** Moves the chosen clips, or the chosen marker, by `seconds`. */
+      nudge: (seconds: number, event?: Event) => {
+        const id = selectedMarkerId(state().selection);
+        const marker = state().timeline.markers.find((item) => item.id === id);
+        if (marker === undefined) return attempt(() => commands.nudge(seconds), 'nudge', event);
+        const time = Math.max(0, marker.time + seconds);
+        const next = moveMarker(state().timeline, marker.id, time);
+        if (next === null || time === marker.time) return false;
+        const amount = Math.abs(seconds) >= 1 ? '1 second' : '1 frame';
+        return apply(
+          name(next, `Nudged ${marker.label} ${seconds > 0 ? 'later' : 'earlier'} by ${amount}`),
+          'nudge',
+          event,
+        );
+      },
       copy: () => commands.copy(),
       cut: (event?: Event) => attempt(() => commands.cut(), 'remove', event),
       paste: (event?: Event) => attempt(() => commands.paste(), 'insert', event),
@@ -554,6 +579,19 @@ export function useTimelineActions() {
           event,
         );
       },
+      /** Moves a clip to start at a time, in seconds (Inspect). */
+      setStart: (clip: string, start: number, event?: Event) =>
+        attempt(() => commands.move(clip, start), 'input', event),
+      /** Makes a clip run so many seconds from where it starts (Inspect). */
+      setLength: (clip: string, duration: number, event?: Event) => {
+        const current = state().timeline.clips.find((item) => item.id === clip);
+        if (current === undefined) return false;
+        return attempt(
+          () => commands.trim(clip, current.start, current.start + duration),
+          'input',
+          event,
+        );
+      },
       /** Commits a drag of several chosen clips together. */
       placeMany: (ids: string[], delta: number, event?: Event) => {
         const { timeline, delta: moved } = moveClips(state().timeline, ids, delta);
@@ -570,8 +608,27 @@ export function useTimelineActions() {
       },
       /** Plays a clip once from its start, stopping at its end: shows what a change did. */
       replay: (clip: string) => {
+        if (!state().replayOnChange) return;
         const current = state().timeline.clips.find((item) => item.id === clip);
         if (current !== undefined) state().playRange(current.start, clipEnd(current));
+      },
+      /**
+       * Takes a file out of the media, with every clip that uses it as one undoable edit. The
+       * caller stores the removal through the data source.
+       */
+      removeFile: (asset: MediaAsset, event?: Event) => {
+        const count = clipsUsing(state().timeline, asset.id);
+        if (count > 0) {
+          apply(
+            name(
+              removeClipsUsing(state().timeline, asset.id),
+              `Deleted ${asset.name} and ${count} clip${count === 1 ? '' : 's'}`,
+            ),
+            'remove',
+            event,
+          );
+        }
+        state().removeAsset(asset.id);
       },
       /** Gives a text another style's look, as one undoable edit. Not on a locked track. */
       setTextStyle: (clip: string, style: TextStyle, event?: Event) => {

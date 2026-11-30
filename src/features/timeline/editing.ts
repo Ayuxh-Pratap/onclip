@@ -1,6 +1,7 @@
 // Editing several clips at once: choosing them, moving them together, ripple delete, copy and
 // paste, and moving a clip to another track. Pure: each returns a new timeline.
 import type { Clip, MediaAsset, MediaClip, OverlayClip, Timeline, TrackId } from '@/data';
+import { tokens } from '@/design-system/tokens';
 import { clipEnd, freeSlot, isMediaClip, isOverlayClip } from './timeline';
 
 const EPSILON = 1e-6;
@@ -225,7 +226,13 @@ const FIELDS: Record<'text' | 'media' | 'overlay' | 'blank', Record<string, Fiel
     fadeIn: { kind: 'number', min: 0, max: 10 },
     fadeOut: { kind: 'number', min: 0, max: 10 },
   },
-  overlay: { x: share, y: share, scale: { kind: 'number', min: 0.05, max: 1 }, opacity: percent },
+  overlay: {
+    x: share,
+    y: share,
+    scale: { kind: 'number', min: 0.05, max: 1 },
+    opacity: percent,
+    color: { kind: 'color' },
+  },
   blank: { color: { kind: 'color' } },
 };
 
@@ -257,6 +264,9 @@ export function setClipField(
   if (rule === undefined) {
     throw new Error(`"${name}" has no ${field}. It has: ${Object.keys(fields).join(', ')}.`);
   }
+  if (field === 'color' && isOverlayClip(clip) && clip.overlay !== 'element') {
+    throw new Error('Only a shape has a colour.');
+  }
   let next: unknown;
   if (rule.kind === 'number') {
     const number = Number(value);
@@ -284,6 +294,16 @@ export function setClipField(
     ),
   };
 }
+
+/** How many clips on the timeline use a file from the media. */
+export const clipsUsing = (timeline: Timeline, assetId: string): number =>
+  timeline.clips.filter((clip) => 'assetId' in clip && clip.assetId === assetId).length;
+
+/** Takes out every clip that uses a file, as when the file leaves the media. */
+export const removeClipsUsing = (timeline: Timeline, assetId: string): Timeline => ({
+  ...timeline,
+  clips: timeline.clips.filter((clip) => !('assetId' in clip && clip.assetId === assetId)),
+});
 
 /** Changes the text of a caption line. Null when it is the same, or the line is not there. */
 export function editCue(timeline: Timeline, id: string, text: string): Timeline | null {
@@ -325,6 +345,8 @@ export function addMedia(
       y: 0.5,
       scale: asset.kind === 'element' ? 0.2 : 0.4,
       opacity: 100,
+      // A shape starts in the design's primary text colour; the person can change it.
+      ...(asset.kind === 'element' ? { color: tokens.color.textPrimary } : {}),
     };
   } else {
     const track = asset.kind === 'video' ? 'video' : asset.kind === 'voice' ? 'voice' : 'music';

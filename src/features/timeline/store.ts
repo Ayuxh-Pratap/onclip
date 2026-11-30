@@ -4,8 +4,16 @@ import { tokens } from '@/design-system/tokens';
 import type { Copied } from './editing';
 import { clampZoom, fitZoom, timelineLength } from './timeline';
 
-/** What is selected: one or more clips, or one line of captions. */
-export type Selection = { kind: 'clip'; ids: string[] } | { kind: 'cue'; id: string } | null;
+/** What is selected: one or more clips, one line of captions, or one marker. */
+export type Selection =
+  | { kind: 'clip'; ids: string[] }
+  | { kind: 'cue'; id: string }
+  | { kind: 'marker'; id: string }
+  | null;
+
+/** The chosen marker's id, or none. */
+export const selectedMarkerId = (selection: Selection): string | null =>
+  selection?.kind === 'marker' ? selection.id : null;
 
 /** The chosen clips' ids, or none. */
 export const selectedClipIds = (selection: Selection): string[] =>
@@ -33,6 +41,13 @@ export interface TimelineState {
   rate: number;
   /** While a stretch replays (after a change in Inspect): where playback stops. */
   playTo: number | null;
+  /** A change in Inspect plays its clip again from the start. */
+  replayOnChange: boolean;
+  /**
+   * Files taken out of the media in this session. They stay in `assets`, so a clip that undo
+   * brings back can still be named, but the media no longer offers them.
+   */
+  removedAssets: string[];
   loop: boolean;
   snap: boolean;
   /** Pixels per second. */
@@ -65,6 +80,9 @@ export interface TimelineActions {
   advance: (seconds: number) => void;
   /** Plays from `start` once, stopping at `end`: a replay of a clip after it changes. */
   playRange: (start: number, end: number) => void;
+  setReplayOnChange: (on: boolean) => void;
+  /** Stops offering a file from the media (see `removedAssets`). */
+  removeAsset: (id: string) => void;
   setLoop: (loop: boolean) => void;
   setSnap: (snap: boolean) => void;
   setZoom: (zoom: number) => void;
@@ -98,6 +116,9 @@ export function createTimelineStore(
     if (selection.kind === 'cue') {
       return timeline.cues.some((cue) => cue.id === selection.id) ? selection : null;
     }
+    if (selection.kind === 'marker') {
+      return timeline.markers.some((marker) => marker.id === selection.id) ? selection : null;
+    }
     const ids = selection.ids.filter((id) => timeline.clips.some((clip) => clip.id === id));
     return ids.length === 0
       ? null
@@ -116,6 +137,8 @@ export function createTimelineStore(
     playing: false,
     rate: 0,
     playTo: null,
+    replayOnChange: true,
+    removedAssets: [],
     loop: false,
     snap: true,
     zoom: tokens.layout.timelineZoom,
@@ -172,6 +195,10 @@ export function createTimelineStore(
       const length = timelineLength(get().timeline);
       const from = Math.min(length, Math.max(0, start));
       set({ time: from, playing: true, rate: 1, playTo: Math.min(length, Math.max(from, end)) });
+    },
+    setReplayOnChange: (replayOnChange) => set({ replayOnChange }),
+    removeAsset: (id) => {
+      if (!get().removedAssets.includes(id)) set({ removedAssets: [...get().removedAssets, id] });
     },
     setLoop: (loop) => set({ loop }),
     setSnap: (snap) => set({ snap }),

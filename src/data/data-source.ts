@@ -30,6 +30,8 @@ export interface EditorDataSource {
   renameProject(name: string): Promise<Project>;
   /** Adds files to the project's media and returns them as stored. */
   importMedia(files: ImportFile[]): Promise<MediaAsset[]>;
+  /** Takes a file out of the project's media. */
+  removeMedia(id: string): Promise<void>;
 }
 
 /** A file to import: its name, what it holds, and how long it runs (none for a still). */

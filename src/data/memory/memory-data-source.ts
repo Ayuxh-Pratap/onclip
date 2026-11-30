@@ -65,6 +65,12 @@ export function createMemoryDataSource(
       return structuredClone(added);
     },
 
+    async removeMedia(id) {
+      const index = state.video.assets.findIndex((asset) => asset.id === id);
+      if (index < 0) throw new DataSourceError(`No file "${id}" in the media.`);
+      state.video.assets.splice(index, 1);
+    },
+
     async saveTimeline(timeline) {
       state.video.timeline = structuredClone(timeline);
       return structuredClone(state.video.timeline);

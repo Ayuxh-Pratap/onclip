@@ -63,6 +63,26 @@ describe('timeline store', () => {
     expect(store.getState()).toMatchObject({ playing: true, rate: 1, time: 0 });
   });
 
+  it('replays a clip after a change until that is switched off', () => {
+    const store = open();
+    expect(store.getState().replayOnChange).toBe(true);
+    store.getState().setReplayOnChange(false);
+    expect(store.getState().replayOnChange).toBe(false);
+  });
+
+  it('takes a file out of the media but can still name the clips that used it', () => {
+    const store = open();
+    store.getState().removeAsset('a5');
+    expect(store.getState().removedAssets).toEqual(['a5']);
+    expect(store.getState().assets.some((asset) => asset.id === 'a5')).toBe(true);
+  });
+
+  it('chooses a marker, which puts any chosen clips aside', () => {
+    const store = open();
+    store.getState().select({ kind: 'marker', id: 'k1' });
+    expect(selectedClipIds(store.getState().selection)).toEqual([]);
+  });
+
   it('plays a stretch once and stops at its end, for a replay', () => {
     const store = open();
     store.getState().playRange(4, 6);

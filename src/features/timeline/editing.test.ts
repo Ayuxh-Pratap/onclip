@@ -4,12 +4,14 @@ import type { Clip, MediaClip, OverlayClip, Timeline } from '@/data';
 import {
   addMedia,
   canMoveTo,
+  clipsUsing,
   clipsInBox,
   copyClips,
   editCue,
   moveClips,
   moveToTrack,
   pasteClips,
+  removeClipsUsing,
   rippleDelete,
   setClipField,
   toggleSelected,
@@ -180,6 +182,39 @@ describe('setting a field of a clip', () => {
     );
     expect(() => setClipField(timeline(), 'x1', 'color', 'red')).toThrow(/#/);
     expect(() => setClipField(timeline(), 'x1', 'text', '  ')).toThrow();
+  });
+});
+
+describe('the colour of a shape', () => {
+  const withShape = (): Timeline => {
+    const shape = seed.assets.find((asset) => asset.id === 'e2');
+    const photo = seed.assets.find((asset) => asset.id === 'p1');
+    if (shape === undefined || photo === undefined) throw new Error('no shape or photo');
+    const one = addMedia(timeline(), shape, 'overlay', 14, 's1').timeline;
+    return addMedia(one, photo, 'overlay', 20, 'p9').timeline;
+  };
+
+  it('starts white, and takes a colour', () => {
+    const tl = withShape();
+    expect(clip(tl, 's1')).toMatchObject({ overlay: 'element', color: '#ffffff' });
+    expect(clip(setClipField(tl, 's1', 'color', '#FF8800'), 's1')).toMatchObject({
+      color: '#ff8800',
+    });
+  });
+
+  it('is only for shapes: a photo has no colour', () => {
+    expect(clip(withShape(), 'p9')).not.toHaveProperty('color');
+    expect(() => setClipField(withShape(), 'p9', 'color', '#ff8800')).toThrow('Only a shape');
+  });
+});
+
+describe('the clips that use a file', () => {
+  it('counts them, and takes them all out', () => {
+    expect(clipsUsing(timeline(), 'a1')).toBe(1);
+    expect(clipsUsing(timeline(), 'a5')).toBe(0);
+    const next = removeClipsUsing(timeline(), 'a1');
+    expect(next.clips.some((item) => 'assetId' in item && item.assetId === 'a1')).toBe(false);
+    expect(next.clips).toHaveLength(timeline().clips.length - 1);
   });
 });
 

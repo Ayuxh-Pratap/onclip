@@ -213,6 +213,14 @@ describe('memory data source', () => {
     expect(video.assets.map((asset) => asset.name)).toContain('Logo.png');
   });
 
+  it('takes a file out of the media, and refuses one it does not have', async () => {
+    const source = createMemoryDataSource();
+    await source.removeMedia('a5');
+    const { video } = await source.getSnapshot();
+    expect(video.assets.map((asset) => asset.id)).not.toContain('a5');
+    await expect(source.removeMedia('nothing')).rejects.toBeInstanceOf(DataSourceError);
+  });
+
   it('refuses an import with no name', async () => {
     const source = createMemoryDataSource();
     await expect(

@@ -146,6 +146,8 @@ export interface OverlayClip extends ClipBase {
   scale: number;
   /** 0 to 100. */
   opacity: number;
+  /** A shape's colour, such as #ffffff. A photo or a video has none. */
+  color?: string;
 }
 
 /** A stretch of plain colour on the video track: a pause, or room to fill later. */
