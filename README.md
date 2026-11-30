@@ -40,45 +40,25 @@ timeline primitive, so each is a single named step you can undo.
 
 ## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
 ### ✂️ A real timeline
 
-Five tracks (Overlays, Video, Voiceover, Music, Captions). Move, trim, split,
-duplicate and delete clips, with snapping to edges and the playhead. Select
-several with Shift (click or box), nudge with Alt and the arrows, ripple delete,
-copy, cut and paste at the playhead, drag a clip to another track. Markers, and
-J / K / L shuttle.
-
-</td>
-<td width="50%" valign="top">
+Five tracks: Overlays, Video, Voiceover, Music and Captions. Move, trim, split,
+duplicate and delete clips, snapping to edges and the playhead. Select several
+with Shift (a click or a box), nudge them with Alt and the arrows, ripple
+delete, copy, cut and paste at the playhead, and drag a clip to another track.
+Markers, and J / K / L shuttle.
 
 <img src="docs/screenshots/timeline.png" alt="The timeline with several clips chosen" />
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<img src="docs/screenshots/inspect.png" alt="Inspect on a text: style, type, layout and timing" width="320" />
-
-</td>
-<td width="50%" valign="top">
 
 ### 🎛️ Inspect every clip
 
 Selecting a clip opens Inspect. A text takes a style (Title, Lower third,
-Caption, Quote), a font, a size, a colour, a place and an entrance; footage takes
-speed, volume and opacity; audio takes fades; a shape takes a colour. Start and
-length are typed. Every change is one undoable edit, and the clip **replays from
-its start** so you see the change at once (switch it off in the dock bar).
+Caption, Quote), a font, a size, a colour, a place and an entrance; footage
+takes speed, volume and opacity; audio takes fades; a shape takes a colour.
+Start and length are typed. Every change is one undoable edit, and the clip
+**replays from its start** so you see the change at once.
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+<img src="docs/screenshots/inspect.png" alt="Inspect on a text: style, type, layout and timing, beside the player" />
 
 ### 🧱 Layers that make sense
 
@@ -86,43 +66,36 @@ The **Video** track is the base layer: shots and blanks. **Overlays** is what
 sits over it: text, a photo or footage from your media (or uploaded from your
 computer), and shapes. Each clip shows an icon for what it is.
 
-</td>
-<td width="50%" valign="top">
-
 <img src="docs/screenshots/overlays-chooser.png" alt="Overlays: Text, Media and Shape, with the media chooser open" />
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<img src="docs/screenshots/media-grid.png" alt="The media as a grid of cards" />
-
-</td>
-<td width="50%" valign="top">
 
 ### 🗂️ Your media, as a list or a grid
 
-Add any kind of file with one button and watch it import while you keep
-editing. Files on the timeline are marked; a press adds one at the playhead and a
-drag drops it where you let go. Deleting a file that clips use warns you first,
-and undo brings the clips back.
+Add any kind of file with one button and keep editing while it imports. Files
+on the timeline are marked; a press adds one at the playhead, a drag drops it
+where you let go. Deleting a file that clips use warns you first, and undo
+brings the clips back.
 
-</td>
-</tr>
-</table>
+<img src="docs/screenshots/media-grid.png" alt="The media as a grid of cards" />
 
 <details>
 <summary><b>More: preview, export, shortcuts, and the rest</b></summary>
 <br />
 
-| Preview                                                       | Export                                                            |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| <img src="docs/screenshots/preview.png" alt="Preview mode" /> | <img src="docs/screenshots/export.png" alt="The export dialog" /> |
+**Preview**
 
-| Keyboard shortcuts                                                               | Deleting a file in use                                                                            |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts dialog" /> | <img src="docs/screenshots/delete-warning.png" alt="The warning before deleting a file in use" /> |
+<img src="docs/screenshots/preview.png" alt="Preview mode" />
+
+**Export**
+
+<img src="docs/screenshots/export.png" alt="The export dialog" />
+
+**Keyboard shortcuts**
+
+<img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts dialog" />
+
+**Deleting a file in use**
+
+<img src="docs/screenshots/delete-warning.png" alt="The warning before deleting a file in use" />
 
 - **Player** at 16:9, 9:16 or 1:1. Titles animate in as they will play; drag a
   title or an overlay to move it.
