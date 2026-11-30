@@ -4,15 +4,21 @@ This is the plan the code follows. It describes what is built, not what might be
 
 ## What this is
 
-onclip, built on onlook-starter: an independent rebuild of the editor shell of Onlook Studio (Apache-2.0) as a
-Next.js application: an icon rail, a resizable left panel, an infinite canvas of
-frames, a Design/Preview switch, a floating toolbar and a resizable chat panel.
-One route (`/`), dark theme only, desktop first.
+onclip, a video editor built on onlook-starter, an independent rebuild of the
+editor shell of Onlook Studio (Apache-2.0) as a Next.js application: an icon
+rail, a resizable left panel, a player with an Edit/Preview switch and a
+Export tab, a timeline docked along the bottom, and a resizable chat
+panel whose agent edits through the same controls. One route (`/`), dark theme
+only, desktop first. The data is dummy data behind the data seam; there is no
+back end yet.
 
 ## Priorities when two requirements disagree
 
 1. A real Next.js app (App Router, TypeScript strict).
-2. The benchmark's visuals do not change.
+2. The approved prototype's layout and states, built from the shell's own
+   look and behaviour (where they differ, the shell wins). The Onlook visual
+   benchmark is set aside until new benchmarks are approved
+   ([decisions.md](decisions.md), 16).
 3. UI SDK is the foundation of the design system.
 4. `DESIGN.md` is the source of truth for values.
 5. Everything is test-driven.
@@ -35,11 +41,15 @@ src/
                              the only place that imports @ui-sdk/*; also the icon set
   features/
     editor/                  the shell: store, regions, shortcuts, layout rules
-    rail/                    logo menu, Files / Artifacts, Help
-    left-panel/              project title, Pages, Designs, split, Artifacts
-    canvas/                  camera, frames, mode switch, toolbar, previews
+    rail/                    logo menu, the six views, Help
+    left-panel/              project header and Share, Media, track views, Captions, Inspect
+    player/                  the video frame, titles and captions over it
+    timeline/                the timeline primitive, its store and history, the dock
+    export/                  the export dialog
+    agent/                   the UI SDK agent bridge
     chat/                    transcript, pinned prompt, composer, model, usage
-  data/                      typed data layer: interfaces, in-memory mock, seed
+    dev/                     development-only tools (Agentation)
+  data/                      typed data layer: interfaces, in-memory mock, seeds
   lib/                       small framework-free helpers shared by features
 tests/
   e2e/                       Playwright: every user-visible behaviour
@@ -50,7 +60,8 @@ docs/                        this plan, decisions, provenance
 
 Rules: `app/` holds no logic. A feature folder owns its components, its pure
 logic (`*.ts`, no React, no DOM) and their tests, side by side. Features talk to
-each other only through the editor store and the data layer.
+each other only through the editor store, the timeline store and the data
+layer.
 
 Styling is Tailwind classes in the components. The only stylesheets are
 `app/globals.css` and the two in `design-system/`, and they may only use tokens
@@ -96,36 +107,64 @@ DESIGN.md  ──generate──▶  tokens.css + tokens.ts  ──▶  theme.css
   `Separator`) under UI SDK's own part names, with Tailwind classes and the
   `data-*:` variants for state. Everything pressed shares one set of looks
   (`components/ui/control.ts`).
-- Behaviours UI SDK ships in its core are used directly: `createViewport`
-  (canvas pan and zoom), `createStickToBottom` (transcript follows its end),
-  `useShortcut` (keyboard shortcuts).
+- Behaviours UI SDK ships in its core are used directly: `createChange` and
+  `definePrimitive` (the timeline), `createHistory` (undo and redo by source),
+  `createAgent` (the agent bridge), `createStickToBottom` (transcript follows
+  its end), `useShortcut` (keyboard shortcuts).
 
 ## State model
 
 One client store (Zustand), `features/editor/store.ts`, holds interface state:
 
-| State             | Type                     | Written by             |
-| ----------------- | ------------------------ | ---------------------- |
-| `mode`            | `'design' \| 'preview'`  | mode switch, `d` / `p` |
-| `chromeHidden`    | `boolean`                | `mod+.`, `mod+\`       |
-| `leftView`        | `'files' \| 'artifacts'` | rail                   |
-| `panels`          | `{ sidebar, chat }` px   | resize handles         |
-| `pagesHeight`     | `number \| undefined` px | Pages/Designs split    |
-| `tool`            | `'select' \| 'pan' \| …` | toolbar                |
-| `selectedFrameId` | `string \| null`         | canvas, Designs list   |
-| `camera`          | `{ x, y, zoom }`         | mount fit, pan, zoom   |
+| State          | Type                    | Written by             |
+| -------------- | ----------------------- | ---------------------- |
+| `mode`         | `'edit' \| 'preview'`   | mode switch, `e` / `p` |
+| `chromeHidden` | `boolean`               | `mod+.`, `mod+\`       |
+| `leftView`     | `'media' \| TrackId`    | rail, a track's +      |
+| `inspecting`   | `boolean`               | a selection, the rail  |
+| `panels`       | `{ sidebar, chat }` px  | resize handles         |
+| `dockHeight`   | `number` px             | timeline handle        |
+| `tool`         | `'select' \| 'blade' …` | dock bar, `v` `b` `h`  |
 
 Reducers are pure functions tested without React. Derived values (which panels
-are hidden, what the panels cover, each panel's maximum width) are pure
-selectors over the store. The chat feature keeps its own store for the
+are hidden, what the panels and the dock cover, each panel's maximum width) are
+pure selectors over the store. The chat feature keeps its own store for the
 transcript, model, effort and draft.
+
+The timeline keeps its own store, `features/timeline/store.ts`, which
+`TimelineProvider` makes from the snapshot's `video`:
+
+| State       | Type                                                   | Written by                                |
+| ----------- | ------------------------------------------------------ | ----------------------------------------- |
+| `timeline`  | `Timeline` (format, clips, captions)                   | the timeline primitive's `onValueChange`  |
+| `selection` | `{ kind: 'clip', ids } \| { kind: 'cue', id } \| null` | clips, Shift, the box, the player, Escape |
+| `time`      | seconds                                                | ruler, clips, arrows, playback clock      |
+| `playing`   | `boolean`                                              | play buttons, Space, J/K/L                |
+| `rate`      | -4 to 4 (0 stopped)                                    | J/K/L, play buttons                       |
+| `clipboard` | copied clips and their offsets                         | Control+C, Control+X                      |
+| `importing` | files coming in, with progress                         | Media's Import                            |
+| `zoom`      | pixels per second                                      | zoom buttons and slider, `=` `-`, fit     |
+
+No control changes `timeline` itself. An edit is worked out by a pure function
+in `timeline/timeline.ts` and applied through the `timeline` primitive
+(`timeline/timeline-primitive.ts`) as one change with its source, so UI SDK's
+`createHistory` records it, and an agent's step takes the same path as a
+person's drag. Undo and redo seek that history. Every accepted edit is saved
+through `EditorDataSource.saveTimeline`.
+
+The agent bridge (`createAgent`) is made once per editor by
+`features/agent/AgentBridgeProvider.tsx`. The history uses it now; the
+simulated agent will.
 
 ## Data layer
 
 `src/data/types.ts` defines the domain: `Project`, `Page`, `CanvasFrame`,
-`Artifact`, `TranscriptMessage`, `ModelOption`, `Usage`. The Designs list is
-the current page's frames, newest first; it is not a separate entity.
-`src/data/data-source.ts` defines the one interface components depend on:
+`Artifact`, `TranscriptMessage`, `ModelOption`, `Usage`, and the video:
+`VideoProject` (frame rate, `Track`s, `MediaAsset`s and the `Timeline`). A
+`Timeline` holds the format, the `Clip`s (`MediaClip` or `TextClip`) and the
+`CaptionCue`s. The Designs list is the current page's frames, newest first; it
+is not a separate entity. `src/data/data-source.ts` defines the one interface
+components depend on:
 
 ```ts
 interface EditorDataSource {
@@ -133,36 +172,43 @@ interface EditorDataSource {
   sendMessage(input: SendMessageInput): Promise<TranscriptMessage>;
   clearTranscript(): Promise<void>; // a new chat
   setModel(selection: ModelSelection): Promise<ModelSelection>;
+  saveTimeline(timeline: Timeline): Promise<Timeline>; // the video's edits
+  renameProject(name: string): Promise<Project>;
+  importMedia(files: ImportFile[]): Promise<MediaAsset[]>; // a simulated import
 }
 ```
 
 `src/data/memory/` is the only implementation: an in-memory source seeded from
-the lab's sample project. The server component `app/page.tsx` reads the seed
-snapshot and renders the shell with it; the client reaches the same interface
-through `DataSourceProvider`. A real back end implements `EditorDataSource` and
-is swapped in at `src/data/index.ts`; no component changes. There are no route
+the lab's sample transcript and the prototype's dummy video
+(`memory/video-seed.ts`, which can be deleted, or kept for tests, when real
+data arrives). The server component `app/page.tsx` reads the seed snapshot and
+renders the shell with it; the client reaches the same interface through
+`DataSourceProvider`. A real back end implements `EditorDataSource` and is
+swapped in at `src/data/index.ts`; no component changes. There are no route
 handlers because nothing in scope needs one.
 
 ## Behaviour: where each rule lives
 
-Each behaviour is a pure function ported from Onlook's source, with the React
-wiring next to it. `docs/provenance.md` maps every one to its origin.
+Each behaviour is a pure function, with the React wiring next to it.
+`docs/provenance.md` maps every ported one to its origin.
 
-| Behaviour                         | Pure logic                        | Wiring                           |
-| --------------------------------- | --------------------------------- | -------------------------------- |
-| Canvas camera fit                 | `canvas/camera.ts`                | `canvas/Canvas.tsx`              |
-| Panel limits and switch clearance | `editor/panels.ts`                | `editor/SidePanels.tsx`          |
-| Canvas cover                      | `editor/panels.ts`                | toolbar, mode band               |
-| Pages/Designs split               | `left-panel/page-split.ts`        | `left-panel/Sections.tsx`        |
-| Design / Preview                  | `editor/store.ts`                 | `canvas/ModeSwitch.tsx`          |
-| Toolbar fold                      | `lib/spring.ts`, `canvas/fold.ts` | `canvas/Toolbar.tsx`             |
-| Hide chrome, `d` / `p`            | `editor/shortcuts.ts`             | `editor/EditorShortcuts.tsx`     |
-| Pinned prompt                     | `chat/sticky-plan.ts`             | `chat/useStickyPrompt.ts`        |
-| Tooltip timings                   | tokens (`motion.tooltip-*`)       | `components/ui/tooltip.tsx`      |
-| Keyboard-only focus ring          | `lib/focus-modality.ts`           | `editor/EditorShortcuts.tsx`     |
-| Toolbar previews                  | `canvas/tool-preview.ts`          | `canvas/ToolPreview.tsx`         |
-| Frame title and ring              | `canvas/camera.ts`                | `canvas/Frame.tsx`               |
-| Pixel widths over shares          | `lib/share.ts`                    | `SidePanels.tsx`, `Sections.tsx` |
+| Behaviour                                        | Pure logic                        | Wiring                                          |
+| ------------------------------------------------ | --------------------------------- | ----------------------------------------------- |
+| Timeline edits, snapping, ruler                  | `timeline/timeline.ts`            | `timeline/ClipView.tsx`, provider               |
+| Playback, selection, zoom                        | `timeline/store.ts`               | `timeline/usePlayback.ts`, dock bar             |
+| Player frame and title entrance                  | `player/frame.ts`                 | `player/Player.tsx`                             |
+| Panel limits and switch clearance                | `editor/panels.ts`                | `editor/SidePanels.tsx`                         |
+| Panel and dock cover                             | `editor/store.ts` (`selectCover`) | player, left panel                              |
+| Several clips, nudge, ripple, paste, track moves | `timeline/editing.ts`             | `ClipView.tsx`, `TimelineSurface.tsx`, provider |
+| Markers                                          | `timeline/markers.ts`             | `timeline/MarkerFlag.tsx`                       |
+| J/K/L                                            | `timeline/playback.ts`            | `editor/EditorShortcuts.tsx`                    |
+| Left panel views, import                         | `left-panel/panel.ts`             | `left-panel/*View.tsx`, `Inspect.tsx`           |
+| Edit / Preview                                   | `editor/store.ts`                 | `editor/ModeSwitch.tsx`                         |
+| Hide chrome, `e` / `p`, edit keys                | `editor/shortcuts.ts`             | `editor/EditorShortcuts.tsx`                    |
+| Pinned prompt                                    | `chat/sticky-plan.ts`             | `chat/useStickyPrompt.ts`                       |
+| Tooltip timings                                  | tokens (`motion.tooltip-*`)       | `components/ui/tooltip.tsx`                     |
+| Keyboard-only focus ring                         | `lib/focus-modality.ts`           | `editor/EditorShortcuts.tsx`                    |
+| Pixel sizes over shares                          | `lib/share.ts`                    | `SidePanels.tsx`, `Dock.tsx`                    |
 
 ## Test pyramid
 
@@ -178,6 +224,10 @@ Tests are written before the code they cover. `npm run verify` runs every layer
 in order; CI runs the same command.
 
 ## Visual regression
+
+Set aside while the new UI awaits approval ([decisions.md](decisions.md), 16):
+the test is skipped and the benchmark files are untouched. The method below
+stays for the new benchmarks.
 
 - Benchmark: `tests/visual/benchmark/{laptop,desktop,wide}.png`, copied
   unchanged from the clone's reference capture (1280x720, 1440x900, 1920x1080).

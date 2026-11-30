@@ -195,3 +195,251 @@ Chosen: `ToggleGroup` with `deselectable={false}`, which is the documented way
 to say one stays pressed. A frame is still a lone `Toggle`, and refuses to be
 unpressed with `details.cancel()`. The arrow keys now move between the two
 rail views, as they do in any toggle group.
+
+## 15. The editor at `/` is the onclip video editor
+
+The approved prototype (layout Full width, clips Tinted, media Rows, text Rows,
+captions Lines, agent Quiet) replaces Onlook's frame canvas with a player and
+a timeline docked under the left panel and the player. The rail, the left
+panel, the mode switch, the floating toolbar and the chat stay, with their
+looks and behaviours; where the prototype and the app differed, the app won.
+
+Removed with the person's approval: the frame canvas and its camera, the
+drawing tools and Start. Kept and reused: the mode switch, the toolbar fold
+spring, the toolbar preview cards, tooltips, the side panels. The left panel
+still shows Pages, Designs and Artifacts until its video views are built (the
+next slice).
+
+## 16. The Onlook visual benchmark is set aside
+
+The benchmark screenshots are of Onlook's frame canvas, which `/` no longer
+shows. The person chose to set the test aside rather than keep the old shell
+at another route. `tests/visual/benchmark.spec.ts` is skipped with a note and
+the images in `tests/visual/benchmark/` are untouched. New benchmarks are
+captured from the new UI only after the person approves it by eye.
+
+## 17. The timeline is one primitive whose value is the whole edit
+
+A timeline edit (move, trim, split, duplicate, delete, a new title, the format,
+a title moved in the player) is one change to one value, the `Timeline` in
+`src/data`, reported through UI SDK's `createChange` with its source. The
+timeline is a `definePrimitive` (`timeline`) with that value controlled by the
+feature's store and its edits as agent actions (`split`, `move`, `trim`,
+`remove`, `select`, `seek`, `setZoom`, `fit`, ...). A person's drag and an
+agent's step reach the same change.
+
+Undo and redo are UI SDK's `createHistory`, limited to the timeline and its
+`value`, with coalescing off so two drags are two undos. The person chose this
+over a history of our own so that `undoSource("agent")` can take back only
+what the agent did. The undo button names the edit it would take back, from a
+description recorded with each edit.
+
+Clips are UI SDK `Toggle`s, pressed while selected, so they are reachable and
+selectable from the keyboard; the pointer drags them.
+
+## 18. Dummy footage is a placeholder, not a drawing
+
+The person chose a plain placeholder over porting the prototype's drawn
+scenes: the frame is black and names the shot under the playhead. Titles and
+captions are real elements drawn over it, so they can be selected and
+dragged. Audio clips show no waveform.
+
+## 19. Edit / Preview, key E
+
+The mode switch says Edit (key E), as in the prototype; it was Design (D).
+Its look, underline, motion and the P key are unchanged. In Preview the
+timeline steps aside with the panels, and the toolbar's tools fold away on the
+same spring that folded Onlook's drawing tools while play and the timecode
+unfold in their place.
+
+## 20. Agentation is a development tool
+
+Agentation (PolyForm Shield 1.0.0) is a dev dependency. `src/features/dev/
+DevTools.tsx` loads it only when `process.env.NODE_ENV` is `development`, so a
+production build drops the import; a unit test checks that nothing renders
+outside development and an end-to-end test checks that the production page
+loads no part of it. Its MCP server is not set up: the person said not now.
+
+## 21. No floating toolbar; the dock bar holds the controls
+
+The person found the floating toolbar over the player in the way. It is gone.
+The dock bar now holds the transport and the timecode, undo and redo, the
+timeline tools (Select, Cut, Pan, also on V, B and H) and the clip edits on the
+left, and loop, snap and zoom on the right. The timecode is never in the
+middle. Adding a title, captions and media moves to the left panel's views in
+slice 2 (a title is still added with T). The toolbar's preview cards and fold
+went with it.
+
+## 22. Export is a dialog
+
+Export sits beside the Edit/Preview switch and opens a dialog over the editor,
+which dims and blurs behind it (the person chose a dialog over a page of its
+own). It offers the format and the resolution and estimates the file; its
+Export button is present and does nothing until rendering is built. Edit and
+Preview stay the only modes.
+
+## 23. The layout the person chose
+
+The person compared variants in the app behind a development-only switch, chose,
+and the switch and the other variants are gone. Chosen on 2026-11-30:
+
+- The dock bar: the timecode, undo and redo, the tools and the clip edits at the
+  start; go to start, play and go to end in the middle; loop, snap, zoom, fit
+  and the timeline's width at the end.
+- The tracks as their kinds' icons in their colours, each with a small + that
+  adds to the track, with no lines around them, as the VN editor shows them.
+  Mute (or Hide) and Lock are in a menu on the icon (right-click or Shift+F10).
+- Regular track height, and the panel's background for the timeline.
+- The timeline's width is the person's to set, with a button at the end of the
+  dock bar: between the left panel and the chat (the default, with both panels
+  at full height), under the left panel too, or under the chat too. A panel the
+  timeline runs under stops where it begins.
+
+## 24. The timeline behaves like an editor's
+
+The wheel moves through time and, with Shift, Control or Command, zooms around
+the pointer; a sideways trackpad swipe scrolls as it is. The pan hand moves the
+tracks up and down only, and selects nothing. H works as in Premiere and Final
+Cut: a tap chooses the pan tool, holding it pans until it is let go and then
+the tool before comes back. The playhead's head drags. A press or drag on the
+ruler or on an empty part of a lane scrubs, and a drag near either edge of the
+view scrolls it. The ruler reaches across the whole view, and its line and marks
+are quieter than the times on it. Where the content runs past the view's left
+or right edge it fades out, so clips slide away under the track icons. Nothing
+on the timeline selects text. Fit fills the view with the whole video, and a
+second press goes back to the zoom before.
+
+## 25. No native scrollbars
+
+Native scrollbars are hidden everywhere (`app/globals.css`). A scrolling region
+draws its own thin scrollbar with UI SDK's `ScrollAreaScrollbar` and
+`ScrollAreaThumb` (the transcript, the timeline lanes).
+
+## 26. Each track's + offers what can go on it
+
+Superseded by 27: the + now opens the track's view in the left panel.
+
+A press on a track's icon opens a menu of what can be added there; a
+right-click (or Shift+F10) opens Mute (or Hide) and Lock. The top track is
+Overlays: what is laid over the main video. Its + offers Text, Photo, Video and
+Element; Text adds a title now, and the others are shown, disabled, until the
+left panel's Media view (slice 2) lets the person pick the file or element.
+Video's + offers video from media (slice 2) and a Blank: a stretch of plain
+colour (`BlankClip` in `src/data/types.ts`) whose length the person types, added
+at the playhead. Voiceover and Music offer their media (and recording a
+voiceover), all in slice 2. Captions offers generating them (slice 3).
+
+## 27. The left panel is the control panel
+
+The rail has six views: Media, Overlays, Video, Voiceover, Music and Captions
+(voiceover and music stay apart: a recording and background music are
+different things). A track's + in the timeline opens its view; the menu it
+used to open is gone. A track's view is, top to bottom: what can be added
+(a press adds at the playhead, a drag drops on the timeline where it is let
+go), the clips on the track (a press selects one and moves the playhead to
+it), and the track's switches (Mute or Hide, Lock, and the level for a track
+with sound). The switches and the right-click menu on the track's icon change
+the same setting in the timeline (`Timeline.tracks`), so they always agree,
+undo together, and save. Inspect is not on the rail: it opens by itself when
+a clip or a caption line is selected, and its × (or a press on the rail) goes
+back to the view. Every field in Inspect commits once (Enter, leaving the
+field, the end of a drag) as one undoable edit through the timeline primitive,
+with a description for the undo label. The project header holds the name
+(typed over and stored through `EditorDataSource.renameProject`), the
+format ("16:9 · 0:30 · 30 fps") and Share. Pages, Designs, Artifacts, the
+branch name and Tips are gone.
+
+## 28. Several clips are selected as a list
+
+The selection is `{ kind: 'clip', ids }` or one caption line. Shift and a
+click add or take away a clip; Shift and a drag on an empty part of a lane
+draw a box (a plain drag there still scrubs, as before). Dragging one of
+several selected clips moves them together, kept apart as they were, and they
+stop where any of them would meet a clip that is not moving, or the start.
+Delete, duplicate, ripple delete, cut, copy and nudge act on all of them.
+
+## 29. Nudges, ripple delete, copy and paste
+
+Alt and an arrow move the selected clips a frame, with Shift a second; each
+press is its own undo, and clips on a locked track stay. Shift+Delete deletes
+and closes the gap on each clip's own track only; the other tracks stay, so a
+voiceover does not slide under different shots. Copy, cut and paste keep their
+clipboard in the timeline store, not the system clipboard; a paste lands at the
+playhead on the copies' own tracks, keeping their spacing, in the first free
+room, and the pasted clips are selected. When text is chosen on the page,
+Control+C copies the text instead.
+
+## 30. Markers and J/K/L
+
+M adds a marker at the playhead (not within a frame of another); Shift+M and
+Alt+M go to the next and the one before. A press on a marker moves the playhead
+to it, a drag moves it, a right-click renames or deletes it. Markers are part
+of the timeline's value, so they undo and save. L plays forward, and again at
+2× and 4×; J the same backward; K stops; K held with J or L steps a frame.
+Space still plays and pauses at 1×.
+
+## 31. A clip moves to a track that takes its kind
+
+Dragging a clip up or down moves it to the lane under the pointer when that
+track takes it: Voiceover and Music, and Video and Overlays (a shot laid over
+the video becomes an overlay clip, and back). Anywhere else it stays on its
+track. It lands in the first free room from where it was dropped.
+
+## 32. Caption generation, Share and import are simulated or inert
+
+Generate in the Captions view and Copy link in Share are shown, and disabled,
+until slice 3 brings the transcription and the link. Import brings in two
+sample files with progress, which runs on while the person edits, then stores
+them through `EditorDataSource.importMedia`.
+
+## 33. The media is a list or a grid, and Add takes any file
+
+The Media view's header holds a List / Grid switch and one Add media button,
+which takes footage, photos and audio alike (sample files for now). The list
+shows each file's kind, name and length; the grid shows a card with a picture
+of the file (a placeholder with its kind until real media brings thumbnails)
+and its length on it, the name under it. The choice is the editor's
+(`mediaLayout`), so it holds while the person moves between views.
+
+## 34. The video is the base layer; Overlays is what is laid over it
+
+Supersedes the Add lists of 27. The Video track holds the shots: its view
+offers Video (a chooser of the project's footage, and Upload from your
+computer) and Blank. Overlays holds what is laid over them: its view offers
+three tiles, Text (a plain text at the playhead), Media (a chooser of the
+project's photos and footage, and Upload from your computer) and Shape (a menu
+of Rectangle, Circle, Arrow and Line). Neither view lists every file any more.
+An upload is the simulated import: the files join the media and are added
+where the chooser adds. Each row of "On this track" has an icon for what it is
+(text, photo, footage, shape, blank, voiceover, music). Dragging a clip between
+Video and Overlays (31) stays.
+
+## 35. A text's style is its kind of text, chosen in Inspect
+
+Title, Lower third, Caption and Quote are not separate things to add: Add text
+adds a plain text, and Inspect's Style gives it the size, weight, place and
+entrance of the chosen style, keeping its words, font and colour, as one
+undoable edit.
+
+## 36. The dock bar gives way when it is narrow
+
+Play stays centred while both sides of the bar fit around it
+(`layout.dock-bar-centred`). Narrower, play follows the start group; narrower
+still (`layout.dock-bar-zoom-slider`), the zoom slider and its − and + are
+hidden; Fit, the keys and Shift with the wheel still zoom. At 1280 by 800, with
+the timeline between the panels, everything then fits.
+
+## 37. A change in Inspect plays the clip again
+
+Each change committed in Inspect (a field, a style, an entrance) moves the
+playhead to the clip's start and plays it once, stopping at its end, so the
+change shows at once without finding the clip again. Any play, pause or move of
+the playhead by the person ends the replay.
+
+## 38. Each clip says what it is
+
+A clip on Overlays shows an icon for what it is (T for a text, a picture for a
+photo, film for footage, shapes for a shape) and keeps the track's colour. The
+rows of "On this track" show the same icons, without colour. Inspect names the
+kind of a clip that has no words (Kind: Blank, Shape, Photo...), with its
+source length when it has one.

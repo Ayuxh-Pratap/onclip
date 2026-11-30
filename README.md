@@ -1,12 +1,19 @@
 # onclip
 
-onclip is a product built on **onlook-starter**: an independent rebuild of the
-editor shell of [Onlook Studio](https://github.com/onlook-dev/onlook) as a
-Next.js application. Today it is that shell, rebranded: an icon rail, a
-resizable left panel (Pages, Designs, Artifacts), an infinite canvas of frames,
-a Design/Preview switch, a floating toolbar, and a resizable chat panel. One
-route, dark theme, desktop. The UI and features will change from here; the
-foundation (DESIGN.md, UI SDK, test-first, state-driven behaviour) stays.
+onclip is a video editor whose chat agent edits the video with you, through the
+same controls you use. It is built on **onlook-starter**, an independent
+rebuild of the editor shell of [Onlook Studio](https://github.com/onlook-dev/onlook)
+as a Next.js application, and keeps that shell: the icon rail, the resizable
+left panel, the mode switch (Edit, Preview, Export) and the resizable
+chat panel. In the middle is a player, and along the bottom a timeline docked
+from the rail to the chat. One route, dark theme, desktop.
+
+It is being built in slices from an approved prototype. This slice is the
+layout, the data seam, the timeline, the player, and (slice 2) the left panel
+as the control panel with the timeline's editing features. The simulated agent
+comes next. All
+data is dummy data behind the data seam ([src/data](src/data)); there is no
+back end, database or real media, and none has been chosen.
 
 **Branches.** `onclip` (the default) is this product. `main` is the untouched
 onlook-starter it was built from.
@@ -30,6 +37,10 @@ npm run build      # production build
 npm run start      # serve the production build
 ```
 
+`npm run dev` also shows the Agentation toolbar in the corner, for sending UI
+feedback. It is a development dependency and is never part of a production
+build.
+
 ## Test it
 
 ```bash
@@ -40,6 +51,8 @@ npm run verify
 and class checks), the `DESIGN.md` lint, the unit and component tests, a production build,
 and the end-to-end and visual tests against that build. CI
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same command.
+The visual benchmark test is set aside until the new UI is approved and new
+benchmarks are captured ([docs/decisions.md](docs/decisions.md), 16).
 
 | Command                 | What it runs                                                                |
 | ----------------------- | --------------------------------------------------------------------------- |
@@ -55,80 +68,101 @@ and the end-to-end and visual tests against that build. CI
 
 Every behaviour below is real state in typed React code and has tests.
 
-- **Canvas.** The camera is placed once, over the frames, inside the area the
-  panels leave uncovered, at a zoom no larger than 0.9. Scroll to pan; Control
-  or Command and scroll to zoom at the pointer; drag empty canvas to pan; with
-  the hand tool, drag anywhere. `Shift+1` fits, `Shift+2` fits the selection,
-  `Shift+0` is 100%, `Shift+=` and `Shift+-` zoom. A resize or a panel drag does
-  not move the camera.
-- **Frames.** A hairline ring that stays half a pixel at any zoom; the accent
-  ring at 1.75px when hovered or selected. A title above each frame from a zoom
-  of 0.18. Selecting a frame on the canvas or in the Designs list selects it in
-  both.
+- **Timeline.** Five tracks (Titles, Video, Voiceover, Music, Captions), each
+  clip tinted with its kind's colour. Press a clip to select it; drag its body
+  to move it and its edges to trim it, never into a neighbour or past either end
+  of its file, snapping to the other edges and the playhead. The cut tool
+  splits a clip where it is pressed; the pan tool drags the lanes. Press or drag
+  the ruler to move the playhead. Split, duplicate and delete from the bar or
+  with `s`, `Ctrl+D` and `Delete`. Mute or hide, and lock, appear on a track
+  while it is hovered. Zoom with the buttons, the slider, `=` and `-`; fit the
+  whole video into view. Clips are toggles: Tab reaches them and Enter selects.
+- **Undo and redo.** Every edit is one step, named on the button ("Undo: Split
+  Kitchen wide.mp4 at 00:03.00"). `Ctrl+Z` and `Ctrl+Shift+Z`. The history is
+  UI SDK's, which records who made each change, so the agent's changes can be
+  taken back on their own.
+- **Playback.** Play and pause with the button or Space; the playhead runs,
+  the view follows it, and it stops at the end or loops. The arrow keys step a
+  frame (30 fps), Shift steps a second, Home and End jump.
+- **Player.** The frame fits the uncovered part of the ground at 16:9, 9:16 or
+  1:1, chosen from the format menu above it (an undoable edit). The shot under
+  the playhead is named on a placeholder; titles appear and animate in as they
+  will play, and captions sit near the bottom. Drag a title to move it. With no
+  clips, the player asks for footage.
+- **Timeline dock.** Opens 252px tall and drags between 160 and 440px, or moves
+  with the arrow keys; it keeps its height when the window changes size. It
+  runs under the left panel; the rail and the chat stay full height.
+- **Edit / Preview, and Export.** By click or by arrow keys on the switch, or
+  with `e` and `p`. Preview puts the panels and the timeline away and keeps play
+  and the timecode under the video. Export, beside the switch, opens a dialog
+  over the dimmed editor: the format and resolution, and what the file will be
+  (rendering comes later).
 - **Side panels.** Drag a handle, or focus it and use the arrow keys. The left
   panel stays between 200 and 480px, the chat panel between 280 and 800px, and
-  neither can come within 12px of the Design/Preview switch. They keep their
+  neither can come within 12px of the Edit/Preview switch. They keep their
   pixel widths when the window changes size.
-- **Pages / Designs.** Pages takes what its rows need, up to 40% of the panel.
-  Dragging the line between the two fixes the height; neither section goes
-  under 72px.
-- **Design / Preview.** By click, by arrow keys on the switch, or with `d` and
-  `p`. Preview hides both panels and folds the drawing tools out of the toolbar
-  on a spring.
-- **Hide chrome.** `Ctrl+.` or `Ctrl+\` (Command on macOS) hides the panels and
-  the mode band, leaving the canvas.
-- **Rail.** Files and Artifacts switch the left panel's view. Artifacts is a
-  searchable list.
-- **Chat.** The transcript opens at its end and follows new messages until you
-  scroll up; a button brings you back. The last prompt you scrolled past stays
-  pinned at the top and is pushed out by the next one. The composer sends on
-  Enter (Shift+Enter for a new line) and appends your message. Messages can be
-  copied. New chat empties the conversation. The model menu chooses a model and
-  effort; the usage meter shows how full the context window is.
-- **Menus, tooltips, dialogs.** Menus with submenus, keyboard navigation,
-  Escape and outside-press dismissal, focus returned to the trigger. Tooltips
-  open after 200ms, at once when a neighbour was just open, and close 100ms
-  after the pointer leaves.
-- **Toolbar previews.** Hovering a toolbar control opens a card that says what
-  it does; it follows the pointer between controls on the spring and closes
-  140ms after the pointer leaves. A press dismisses it.
-- **Keyboard shortcuts list.** Tips, Help > Keyboard shortcuts, or `Ctrl+/`.
-- **Focus.** The focus ring appears only while you move focus with Tab or the
-  arrow keys. A click leaves no ring, and neither does a shortcut pressed after
-  a click; text fields never show one. Choosing a canvas tool with the pointer
-  returns focus to the canvas.
-- **Reduced motion.** With `prefers-reduced-motion`, springs and entrances land
-  in one frame.
+- **Hide chrome.** `Ctrl+.` or `Ctrl+\` (Command on macOS) hides the panels,
+  the timeline and the mode band, leaving the video.
+- **Dock bar.** Play, go to start or end and the timecode; undo and redo;
+  Select, Cut and Pan (`v`, `b`, `h`); split, duplicate and delete; loop, snap,
+  zoom, and Fit, which a second press undoes. The wheel moves through time and
+  Shift and the wheel zoom around the pointer; hold `h` to pan up and down; the
+  playhead drags by its head. `t` adds a title at the playhead.
+- **Tracks and width.** The tracks are their kinds' icons, each with a + that
+  adds to the track (titles for now); right-click an icon to mute or hide it, or
+  lock it. The button at the end of the dock bar sets the timeline's width:
+  between the panels, under the left panel, or full width.
+- **Chat, menus, tooltips, dialogs, focus, reduced motion.** As in the shell:
+  the transcript, pinned prompt, composer, model menu and usage meter; menus
+  with keyboard navigation and focus return; tooltips that wait 200ms; the
+  focus ring only for keyboard navigation; springs and entrances land at once
+  with `prefers-reduced-motion`.
+- **Left panel.** The rail's six views: Media (footage, photos and audio as a
+  list or a grid of cards; a press adds at the playhead, a drag drops on the
+  timeline; Add media brings in sample files with progress), Overlays (Text,
+  Media and Shape), Video (Video and Blank), Voiceover and Music, each with the
+  clips on its track (an icon says what each is) and the track's switches and
+  level, and Captions (the lines to edit, the look). Media in Overlays and
+  Video opens a chooser of the project's files, with Upload from your
+  computer. Selecting a clip opens Inspect, its fields each one undoable edit;
+  a text's Style (Title, Lower third, Caption, Quote) gives it that look. The
+  header holds the project's name, its format and Share.
+- **Editing.** Shift and a click, or Shift and a drag on an empty lane, select
+  several clips, which then drag, delete, duplicate and nudge together. Alt and
+  an arrow nudge (Shift for a second), Shift+Delete deletes and closes the gap,
+  Control+C, X and V copy, cut and paste at the playhead. M adds a marker,
+  Shift+M and Alt+M jump between them. J, K and L shuttle. A clip dragged up or
+  down moves to a track that takes it.
 
-## What does not work, on purpose
+## What does not work yet
 
 These controls are in the picture, are named and reachable, are marked
-`aria-disabled`, and do nothing. Their features are out of scope
-([docs/decisions.md](docs/decisions.md), 7):
+`aria-disabled`, and do nothing until their slice is built:
 
-- Toolbar: New Browser, Text, Artifact, Image, Start.
-- Left panel: New page, New artifact, the branch name.
+- The export dialog's Export button. The player's Import media.
+- Left panel: Generate captions, Record a voiceover, Share's Copy link.
 - Chat: Agent sound, Select an element, the Add menu's items, the Auto
   permission mode, "Connect another agent".
 - Main menu: everything except View. Help menu: everything except Keyboard
   shortcuts.
 
-Sending a message appends it to the transcript. **Nothing replies**: there is
-no agent.
+Sending a message appends it to the transcript. **Nothing replies yet**: the
+simulated agent is the third slice.
 
 ## Follow-ups
 
-Not built, and not stubbed:
+Not built, and not chosen:
 
-- A real AI agent behind the chat (streaming replies, tool calls, retry).
-- Authentication and accounts.
-- A database, or any persistence: the data is an in-memory sample that resets
-  when the page reloads.
-- Live web pages inside frames, and drawing, moving or resizing frames.
-- Pages you can add, rename and switch between; artifacts you can create.
-- The Electron desktop shell (tabs, settings, updates, window chrome).
+- The simulated agent, approvals, and the export, share and caption flows
+  (slice 3).
+- The shell's pages, frames and artifacts are still in the data snapshot,
+  though nothing shows them now.
+- A real AI model behind the agent, real media, rendering and export.
+- Authentication, accounts, a back end, a database or any persistence: the
+  data is an in-memory sample that resets when the page reloads.
+- New visual benchmarks, once the new UI is approved.
 - Phone and tablet layouts. Below about 1100px wide the panels crowd the
-  canvas; nothing breaks, but it is not designed.
+  player; nothing breaks, but it is not designed.
 - A light theme.
 
 ## Architecture
@@ -140,35 +174,49 @@ In short:
 DESIGN.md                    every design value
 src/
   app/                       the route: layout, page, global stylesheet
-  design-system/             generated tokens, the UI SDK theme, base components, icons
+  design-system/             generated tokens, the UI SDK theme
+  components/ui/             UI SDK components, styled once; the icon set
   features/
-    editor/                  the shell: store, side panels, shortcuts
+    editor/                  the shell: store, side panels, mode switch, shortcuts
     rail/                    main menu, view switch, Help
-    left-panel/              project header, Pages, Designs, split, Artifacts
-    canvas/                  camera, frames, mode switch, toolbar, previews
+    left-panel/              project header, Share, Media, track views, Captions, Inspect
+    player/                  the video frame, titles and captions over it
+    timeline/                the timeline primitive, its store and history, the dock
+    export/                  the export dialog
+    agent/                   the UI SDK agent bridge
     chat/                    transcript, pinned prompt, composer, model, usage
-  data/                      the data layer: interface, in-memory source, seed
+    dev/                     development-only tools (Agentation)
+  data/                      the data layer: interface, in-memory source, seeds
   lib/                       spring, class names, small helpers
 tests/e2e, tests/visual      Playwright
 scripts/                     token generator, token check, dev aids
 ```
 
-- **State.** One Zustand store per mounted editor
-  ([src/features/editor/store.ts](src/features/editor/store.ts)) holds
-  interface state: mode, hidden chrome, left view, panel widths, split, tool,
-  selection. The chat has its own. Rules are pure functions beside the
-  components that use them (`camera.ts`, `panels.ts`, `page-split.ts`,
-  `sticky-plan.ts`, `fold.ts`, `tool-preview.ts`, `spring.ts`), each with a
-  unit test.
+- **State.** Zustand stores per mounted editor: the editor's
+  ([src/features/editor/store.ts](src/features/editor/store.ts): mode, hidden
+  chrome, left view, panel widths, dock height, tool), the timeline's
+  ([src/features/timeline/store.ts](src/features/timeline/store.ts): the edit,
+  selection, playhead, playback, zoom, clipboard, import) and the chat's. Rules
+  are pure functions beside the components that use them (`timeline.ts`,
+  `editing.ts`, `markers.ts`, `playback.ts`, `panel.ts`, `frame.ts`,
+  `panels.ts`, `sticky-plan.ts`, `spring.ts`), each with a unit test.
+- **Edits.** The timeline is a UI SDK primitive whose value is the whole edit.
+  Every edit, from a drag, a key, the player or an agent, is one change with
+  its source; UI SDK's `createHistory` records it for undo, and the data source
+  saves it.
 - **Data.** Components depend on one interface, `EditorDataSource`
   ([src/data/data-source.ts](src/data/data-source.ts)). The only
-  implementation is in memory. The server component reads the first snapshot;
-  the client talks to the same interface through `DataSourceProvider`.
+  implementation is in memory, seeded with dummy data
+  ([src/data/memory](src/data/memory)). The server component reads the first
+  snapshot; the client talks to the same interface through
+  `DataSourceProvider`. A real back end is swapped in at
+  [src/data/index.ts](src/data/index.ts) and nothing else changes.
 - **UI SDK.** Interactive parts are [UI SDK](https://ui-sdk.dev) components and
-  behaviours: `Resizable`, `Menu`, `Tooltip`, `Popover`, `Dialog`,
-  `SegmentedControl`, `Toolbar`, `Toggle` and `ToggleGroup`, `Button`,
-  `Textarea`, `Input`, `ScrollArea`, `Meter`, `Separator`, `useShortcut`, and
-  `createViewport` for the canvas. Each is wrapped once, with its styling, in
+  behaviours: `Resizable`, `Menu`, `Tooltip`, `Popover`, `Dialog`, `Select`,
+  `Slider`, `SegmentedControl`, `Toolbar`, `Toggle` and `ToggleGroup`,
+  `Button`, `Textarea`, `Input`, `ScrollArea`, `Meter`, `Separator`,
+  `useShortcut`, `definePrimitive` and `createChange` for the timeline,
+  `createHistory`, and `createAgent`. Each is wrapped once, with its styling, in
   [src/components/ui](src/components/ui), which is the only folder that imports
   UI SDK; features import the wrappers.
 - **Styling.** Tailwind CSS classes in the components. The Tailwind theme is
@@ -261,11 +309,16 @@ Tests are written before the code they cover.
 | End to end | `tests/e2e` (Chromium, production build)                        | Every behaviour listed above, in a real browser                                                        |
 | Visual     | `tests/visual` (Chromium, production build)                     | The app against the benchmark screenshots                                                              |
 
-Counts at the time of writing: 283 unit and component tests in 23
-files, 88 end-to-end tests, 4 visual tests. `node scripts/dev/mutate.mjs` breaks 18 rules
+Counts at the time of writing: 322 unit and component tests in 27
+files, 100 end-to-end tests, 4 visual tests (set aside, see below). `node scripts/dev/mutate.mjs` breaks 18 rules
 one at a time and checks that a test fails each time (18 of 18).
 
 ### Visual regression
+
+**Set aside.** The editor at `/` is now the video editor, which the Onlook
+benchmark does not show, so `tests/visual/benchmark.spec.ts` is skipped and the
+benchmark files are untouched. New benchmarks are captured from the new UI once
+it is approved by eye. What follows describes the method, which stays.
 
 The benchmark is three screenshots of Onlook Studio's design lab, in
 `tests/visual/benchmark/` (1280x720, 1440x900, 1920x1080). Each test loads the

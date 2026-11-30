@@ -17,24 +17,14 @@ Parts of this project are ports of logic from Onlook Studio's renderer, rewritte
 codebase. Each ported file names its origin in a comment at its top, and docs/provenance.md
 lists them all. The ported logic is:
 
-  - the canvas camera fit and the frame title and ring rules
-  - the side panel limits, the mode switch clearance and the canvas cover
+  - the side panel limits, the mode switch clearance and the panel cover
   - the Pages/Designs split
-  - the spring used by the toolbar fold and the toolbar preview cards
+  - the spring (src/lib/spring.ts), kept for the motion DESIGN.md specifies
   - the pinned prompt plan for the chat transcript
-  - the toolbar preview state and its texts
   - the keyboard shortcut keys
 
-The sample project (its name, frames, transcript and models) is the sample data of Onlook
-Studio's design lab.
-
-------------------------------------------------------------------------
-@xyflow/system (React Flow)
-https://github.com/xyflow/xyflow
-Licensed under the MIT License. Copyright (c) 2019-2025 webkid GmbH.
-
-The arithmetic of getViewportForBounds, which Onlook Studio calls to fit its canvas, is
-reimplemented in src/features/canvas/camera.ts.
+The sample transcript, pages, frames and models are the sample data of Onlook Studio's design
+lab. The sample video project is the dummy data of the approved onclip prototype.
 
 ------------------------------------------------------------------------
 Dependencies shipped in the built application
@@ -46,3 +36,9 @@ Dependencies shipped in the built application
   - Inter (@fontsource-variable/inter): SIL Open Font License 1.1
 
 Each package's own licence text is in its directory under node_modules.
+
+------------------------------------------------------------------------
+Development tools, not shipped in the built application
+
+  - Agentation (agentation): PolyForm Shield License 1.0.0. Loaded only by `next dev`
+    (src/features/dev/DevTools.tsx) for UI feedback; a production build leaves it out.
