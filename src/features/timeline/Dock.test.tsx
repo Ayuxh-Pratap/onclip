@@ -87,6 +87,16 @@ describe('the dock bar', () => {
   });
 });
 
+describe('replay on change', () => {
+  it('is a switch in the bar, on at first', async () => {
+    const { user, timeline } = renderEditor(<Dock />);
+    const replay = within(bar('View')).getByRole('button', { name: 'Replay on change' });
+    expect(replay).toHaveAttribute('aria-pressed', 'true');
+    await user.click(replay);
+    expect(timeline.getState().replayOnChange).toBe(false);
+  });
+});
+
 describe('the clips on Overlays', () => {
   it('show what each is: a text, a photo, footage or a shape', () => {
     const { timeline } = renderEditor(<Dock />);

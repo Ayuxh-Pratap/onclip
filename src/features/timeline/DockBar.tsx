@@ -68,8 +68,9 @@ export function DockBar() {
       ref={bar}
       data-layout={layout.centred ? 'centred' : 'compact'}
       className={cn(
-        'grid h-dock-bar flex-none items-center gap-3 px-2',
-        layout.centred ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-[auto_auto_1fr]',
+        'grid h-dock-bar flex-none items-center px-2',
+        // Narrow, play follows the start group and the groups sit a little closer.
+        layout.centred ? 'grid-cols-[1fr_auto_1fr] gap-3' : 'grid-cols-[auto_auto_1fr] gap-2',
         'border-b-(length:--spacing-border) border-border',
       )}
     >
@@ -247,6 +248,9 @@ function Edits() {
 function View({ zoomControls }: { zoomControls: boolean }) {
   const actions = useTimelineActions();
   const loop = useTimeline((state) => state.loop);
+  // A change in Inspect plays its clip again; off while tweaking a long clip.
+  const replay = useTimeline((state) => state.replayOnChange);
+  const setReplay = useTimeline((state) => state.setReplayOnChange);
   const snap = useTimeline((state) => state.snap);
   const zoom = useTimeline((state) => state.zoom);
   const fitted = useTimeline((state) => state.fitReturn !== null);
@@ -257,6 +261,17 @@ function View({ zoomControls }: { zoomControls: boolean }) {
   const cycleDockSpan = useEditor((state) => state.cycleDockSpan);
   return (
     <>
+      <Tooltip label="Replay on change">
+        <Toggle
+          aria-label="Replay on change"
+          variant="ghost"
+          size="md"
+          pressed={replay}
+          onPressedChange={(pressed) => setReplay(pressed)}
+        >
+          <Icon name="replay" size="lg" />
+        </Toggle>
+      </Tooltip>
       <Tooltip label="Loop">
         <Toggle
           aria-label="Loop"
@@ -279,9 +294,9 @@ function View({ zoomControls }: { zoomControls: boolean }) {
           <Icon name="magnet" size="lg" />
         </Toggle>
       </Tooltip>
-      <Divider />
       {zoomControls ? (
         <>
+          <Divider />
           <IconButton
             label="Zoom out"
             icon="minus"
