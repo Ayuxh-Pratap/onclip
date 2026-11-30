@@ -1,233 +1,209 @@
-# onclip
+<div align="center">
 
-onclip is a video editor whose chat agent edits the video with you, through the
-same controls you use. It is built on **onlook-starter**, an independent
-rebuild of the editor shell of [Onlook Studio](https://github.com/onlook-dev/onlook)
-as a Next.js application, and keeps that shell: the icon rail, the resizable
-left panel, the mode switch (Edit, Preview, Export) and the resizable
-chat panel. In the middle is a player, and along the bottom a timeline docked
-from the rail to the chat. One route, dark theme, desktop.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/onclip-wordmark.svg" />
+  <img src="public/brand/onclip-wordmark-light.svg" alt="onclip" height="56" />
+</picture>
 
-It is being built in slices from an approved prototype. This slice is the
-layout, the data seam, the timeline, the player, and (slice 2) the left panel
-as the control panel with the timeline's editing features. The simulated agent
-comes next. All
-data is dummy data behind the data seam ([src/data](src/data)); there is no
-back end, database or real media, and none has been chosen.
+### The video editor whose agent edits with you, through the same controls you use.
 
-**Branches.** `onclip` (the default) is this product. `main` is the untouched
-onlook-starter it was built from.
+[![CI](https://github.com/Ayuxh-Pratap/onclip/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayuxh-Pratap/onclip/actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-436_unit_·_123_e2e-00deba)
+![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue)
 
-**This is not the Onlook product** and is not affiliated with or endorsed by
-Onlook. It ports some of Onlook's open-source logic under its Apache-2.0 licence
-(see [NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md)) and contains
-no Onlook logo or icon. The product name lives in one constant,
-`PRODUCT_NAME` in [src/lib/product.ts](src/lib/product.ts).
+[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) ·
+[Design system](#design-system) · [Testing](#testing) · [Roadmap](#roadmap)
 
-## Run it
+<img src="docs/screenshots/editor.png" alt="The onclip editor: the left panel inspecting a title, the player, the timeline and the chat" />
 
-Requires Node.js 22.12 or newer (developed on 24).
+</div>
+
+---
+
+## What is onclip
+
+onclip is a desktop web video editor: a player in the middle, a timeline along
+the bottom, a control panel on the left and a chat on the right. Every edit, from
+a drag, a key, the left panel or (soon) the agent in the chat, goes through one
+timeline primitive, so each is a single named step you can undo.
+
+> [!NOTE]
+> onclip is in active development, built in slices from an approved prototype.
+> Slices 1 and 2 (the layout, the timeline, the player and the left panel as a
+> full control panel) are done. The simulated agent is slice 3. All data is an
+> in-memory sample behind a data seam: there is no back end, real media or
+> rendering yet.
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ✂️ A real timeline
+
+Five tracks (Overlays, Video, Voiceover, Music, Captions). Move, trim, split,
+duplicate and delete clips, with snapping to edges and the playhead. Select
+several with Shift (click or box), nudge with Alt and the arrows, ripple delete,
+copy, cut and paste at the playhead, drag a clip to another track. Markers, and
+J / K / L shuttle.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/timeline.png" alt="The timeline with several clips chosen" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/inspect.png" alt="Inspect on a text: style, type, layout and timing" width="320" />
+
+</td>
+<td width="50%" valign="top">
+
+### 🎛️ Inspect every clip
+
+Selecting a clip opens Inspect. A text takes a style (Title, Lower third,
+Caption, Quote), a font, a size, a colour, a place and an entrance; footage takes
+speed, volume and opacity; audio takes fades; a shape takes a colour. Start and
+length are typed. Every change is one undoable edit, and the clip **replays from
+its start** so you see the change at once (switch it off in the dock bar).
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🧱 Layers that make sense
+
+The **Video** track is the base layer: shots and blanks. **Overlays** is what
+sits over it: text, a photo or footage from your media (or uploaded from your
+computer), and shapes. Each clip shows an icon for what it is.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/overlays-chooser.png" alt="Overlays: Text, Media and Shape, with the media chooser open" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/screenshots/media-grid.png" alt="The media as a grid of cards" />
+
+</td>
+<td width="50%" valign="top">
+
+### 🗂️ Your media, as a list or a grid
+
+Add any kind of file with one button and watch it import while you keep
+editing. Files on the timeline are marked; a press adds one at the playhead and a
+drag drops it where you let go. Deleting a file that clips use warns you first,
+and undo brings the clips back.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>More: preview, export, shortcuts, and the rest</b></summary>
+<br />
+
+| Preview                                                       | Export                                                            |
+| ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| <img src="docs/screenshots/preview.png" alt="Preview mode" /> | <img src="docs/screenshots/export.png" alt="The export dialog" /> |
+
+| Keyboard shortcuts                                                               | Deleting a file in use                                                                            |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts dialog" /> | <img src="docs/screenshots/delete-warning.png" alt="The warning before deleting a file in use" /> |
+
+- **Player** at 16:9, 9:16 or 1:1. Titles animate in as they will play; drag a
+  title or an overlay to move it.
+- **Undo and redo** for every edit, named on the button ("Undo: Split Kitchen
+  wide.mp4 at 00:03.00").
+- **Playback**: Space, J / K / L at 1×, 2× and 4×, frame and second steps, loop.
+- **Captions**: the lines to edit and the look (generation comes with the agent).
+- **Layout**: resizable side panels and dock, a timeline that runs between the
+  panels, under the left one or full width, and a dock bar that gives way
+  when it is narrow. `Ctrl+.` hides everything but the video.
+- **Accessible**: every control is reachable from the keyboard, with a focus
+  ring only for keyboard use, and `prefers-reduced-motion` is respected.
+
+</details>
+
+## Quick start
+
+Requires **Node.js 22.12+** (developed on 24).
 
 ```bash
+git clone https://github.com/Ayuxh-Pratap/onclip.git
+cd onclip
 npm install
-npx playwright install chromium   # once, for the browser tests
-
-npm run dev        # development server on http://localhost:3000
-npm run build      # production build
-npm run start      # serve the production build
+npm run dev          # http://localhost:3000
 ```
 
-`npm run dev` also shows the Agentation toolbar in the corner, for sending UI
-feedback. It is a development dependency and is never part of a production
-build.
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run dev`       | Development server (with the Agentation feedback toolbar)       |
+| `npm run build`     | Production build                                                |
+| `npm run start`     | Serve the production build                                      |
+| `npm run verify`    | Everything CI runs: types, lint, design lint, tests, build, e2e |
+| `npm run test:unit` | Vitest unit and component tests (`test:watch` to watch)         |
+| `npm run test:e2e`  | Production build, then Playwright end-to-end and visual tests   |
 
-## Test it
+For the browser tests, run `npx playwright install chromium` once.
 
-```bash
-npm run verify
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Sources["Who edits"]
+    P[Pointer and keys]
+    L[Left panel and Inspect]
+    A[Agent in the chat]
+  end
+  P & L & A --> T["Timeline primitive<br/>(the whole edit is its value)"]
+  T --> H[History<br/>undo and redo, by source]
+  T --> V[Player and timeline<br/>render the edit]
+  T --> D[(EditorDataSource<br/>saves the edit)]
 ```
 
-`verify` runs, in order: the type check, lint (ESLint, Prettier, and the token
-and class checks), the `DESIGN.md` lint, the unit and component tests, a production build,
-and the end-to-end and visual tests against that build. CI
-([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same command.
-The visual benchmark test is set aside until the new UI is approved and new
-benchmarks are captured ([docs/decisions.md](docs/decisions.md), 16).
-
-| Command                 | What it runs                                                                |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `npm run typecheck`     | `tsc` in strict mode                                                        |
-| `npm run lint`          | ESLint with no warnings allowed, Prettier, the token check, the class check |
-| `npm run classes:check` | Every Tailwind class exists and is made of `DESIGN.md` tokens               |
-| `npm run design:lint`   | The design.md linter on `DESIGN.md`                                         |
-| `npm run test:unit`     | Vitest: unit and component tests                                            |
-| `npm run test:e2e`      | A production build, then Playwright: end-to-end and visual                  |
-| `npm run test:watch`    | Vitest in watch mode                                                        |
-
-## What works
-
-Every behaviour below is real state in typed React code and has tests.
-
-- **Timeline.** Five tracks (Titles, Video, Voiceover, Music, Captions), each
-  clip tinted with its kind's colour. Press a clip to select it; drag its body
-  to move it and its edges to trim it, never into a neighbour or past either end
-  of its file, snapping to the other edges and the playhead. The cut tool
-  splits a clip where it is pressed; the pan tool drags the lanes. Press or drag
-  the ruler to move the playhead. Split, duplicate and delete from the bar or
-  with `s`, `Ctrl+D` and `Delete`. Mute or hide, and lock, appear on a track
-  while it is hovered. Zoom with the buttons, the slider, `=` and `-`; fit the
-  whole video into view. Clips are toggles: Tab reaches them and Enter selects.
-- **Undo and redo.** Every edit is one step, named on the button ("Undo: Split
-  Kitchen wide.mp4 at 00:03.00"). `Ctrl+Z` and `Ctrl+Shift+Z`. The history is
-  UI SDK's, which records who made each change, so the agent's changes can be
-  taken back on their own.
-- **Playback.** Play and pause with the button or Space; the playhead runs,
-  the view follows it, and it stops at the end or loops. The arrow keys step a
-  frame (30 fps), Shift steps a second, Home and End jump.
-- **Player.** The frame fits the uncovered part of the ground at 16:9, 9:16 or
-  1:1, chosen from the format menu above it (an undoable edit). The shot under
-  the playhead is named on a placeholder; titles appear and animate in as they
-  will play, and captions sit near the bottom. Drag a title to move it. With no
-  clips, the player asks for footage.
-- **Timeline dock.** Opens 252px tall and drags between 160 and 440px, or moves
-  with the arrow keys; it keeps its height when the window changes size. It
-  runs under the left panel; the rail and the chat stay full height.
-- **Edit / Preview, and Export.** By click or by arrow keys on the switch, or
-  with `e` and `p`. Preview puts the panels and the timeline away and keeps play
-  and the timecode under the video. Export, beside the switch, opens a dialog
-  over the dimmed editor: the format and resolution, and what the file will be
-  (rendering comes later).
-- **Side panels.** Drag a handle, or focus it and use the arrow keys. The left
-  panel stays between 200 and 480px, the chat panel between 280 and 800px, and
-  neither can come within 12px of the Edit/Preview switch. They keep their
-  pixel widths when the window changes size.
-- **Hide chrome.** `Ctrl+.` or `Ctrl+\` (Command on macOS) hides the panels,
-  the timeline and the mode band, leaving the video.
-- **Dock bar.** Play, go to start or end and the timecode; undo and redo;
-  Select, Cut and Pan (`v`, `b`, `h`); split, duplicate and delete; loop, snap,
-  zoom, and Fit, which a second press undoes. The wheel moves through time and
-  Shift and the wheel zoom around the pointer; hold `h` to pan up and down; the
-  playhead drags by its head. `t` adds a title at the playhead.
-- **Tracks and width.** The tracks are their kinds' icons, each with a + that
-  adds to the track (titles for now); right-click an icon to mute or hide it, or
-  lock it. The button at the end of the dock bar sets the timeline's width:
-  between the panels, under the left panel, or full width.
-- **Chat, menus, tooltips, dialogs, focus, reduced motion.** As in the shell:
-  the transcript, pinned prompt, composer, model menu and usage meter; menus
-  with keyboard navigation and focus return; tooltips that wait 200ms; the
-  focus ring only for keyboard navigation; springs and entrances land at once
-  with `prefers-reduced-motion`.
-- **Left panel.** The rail's six views: Media (footage, photos and audio as a
-  list or a grid of cards; a press adds at the playhead, a drag drops on the
-  timeline; Add media brings in sample files with progress), Overlays (Text,
-  Media and Shape), Video (Video and Blank), Voiceover and Music, each with the
-  clips on its track (an icon says what each is) and the track's switches and
-  level, and Captions (the lines to edit, the look). Media in Overlays and
-  Video opens a chooser of the project's files, with Upload from your
-  computer. Selecting a clip opens Inspect, its fields each one undoable edit;
-  a text's Style (Title, Lower third, Caption, Quote) gives it that look, Start
-  and Length are typed, a shape takes a colour, and each change replays the
-  clip (Replay on change, in the dock bar, turns that off). Media marks the
-  files in use and deletes a file from its right-click menu, warning first when
-  clips use it. The header holds the project's name, its format and Share.
-- **Editing.** Shift and a click, or Shift and a drag on an empty lane, select
-  several clips, which then drag, delete, duplicate and nudge together. Alt and
-  an arrow nudge (Shift for a second), Shift+Delete deletes and closes the gap,
-  Control+C, X and V copy, cut and paste at the playhead. M adds a marker,
-  Shift+M and Alt+M jump between them, and a pressed marker is chosen, nudged
-  and deleted like a clip. J, K and L shuttle. A clip dragged up or
-  down moves to a track that takes it.
-
-## What does not work yet
-
-These controls are in the picture, are named and reachable, are marked
-`aria-disabled`, and do nothing until their slice is built:
-
-- The export dialog's Export button. The player's Import media.
-- Left panel: Generate captions, Record a voiceover, Share's Copy link.
-- Chat: Agent sound, Select an element, the Add menu's items, the Auto
-  permission mode, "Connect another agent".
-- Main menu: everything except View. Help menu: everything except Keyboard
-  shortcuts.
-
-Sending a message appends it to the transcript. **Nothing replies yet**: the
-simulated agent is the third slice.
-
-## Follow-ups
-
-Not built, and not chosen:
-
-- The simulated agent, approvals, and the export, share and caption flows
-  (slice 3).
-- The shell's pages, frames and artifacts are still in the data snapshot,
-  though nothing shows them now.
-- A real AI model behind the agent, real media, rendering and export.
-- Authentication, accounts, a back end, a database or any persistence: the
-  data is an in-memory sample that resets when the page reloads.
-- New visual benchmarks, once the new UI is approved.
-- Phone and tablet layouts. Below about 1100px wide the panels crowd the
-  player; nothing breaks, but it is not designed.
-- A light theme.
-
-## Architecture
-
-The plan the code follows is [docs/architecture.md](docs/architecture.md).
-In short:
+- **One edit path.** The timeline is a UI SDK primitive whose value is the whole
+  edit. A drag, a key, Inspect or an agent each make one named change with its
+  source; UI SDK's `createHistory` records it, and the data source saves it.
+- **A data seam.** Components depend on one interface,
+  [`EditorDataSource`](src/data/data-source.ts). Today it is in memory with a
+  sample project; a real back end is swapped in at
+  [src/data/index.ts](src/data/index.ts) and nothing else changes.
+- **Pure rules, tested.** Every rule (snapping, trimming, ripple delete, paste,
+  markers, the narrow dock bar) is a pure function beside its component, with a
+  unit test.
 
 ```
 DESIGN.md                    every design value
 src/
-  app/                       the route: layout, page, global stylesheet
+  app/                       the route, layout and global stylesheet
   design-system/             generated tokens, the UI SDK theme
   components/ui/             UI SDK components, styled once; the icon set
   features/
     editor/                  the shell: store, side panels, mode switch, shortcuts
-    rail/                    main menu, view switch, Help
-    left-panel/              project header, Share, Media, track views, Captions, Inspect
-    player/                  the video frame, titles and captions over it
+    left-panel/              project header, Media, track views, Captions, Inspect
     timeline/                the timeline primitive, its store and history, the dock
-    export/                  the export dialog
-    agent/                   the UI SDK agent bridge
-    chat/                    transcript, pinned prompt, composer, model, usage
-    dev/                     development-only tools (Agentation)
-  data/                      the data layer: interface, in-memory source, seeds
-  lib/                       spring, class names, small helpers
+    player/                  the frame, with titles, overlays and captions
+    export/ agent/ chat/     export dialog, agent bridge, chat
+  data/                      the data seam, the in-memory source and seeds
 tests/e2e, tests/visual      Playwright
-scripts/                     token generator, token check, dev aids
 ```
 
-- **State.** Zustand stores per mounted editor: the editor's
-  ([src/features/editor/store.ts](src/features/editor/store.ts): mode, hidden
-  chrome, left view, panel widths, dock height, tool), the timeline's
-  ([src/features/timeline/store.ts](src/features/timeline/store.ts): the edit,
-  selection, playhead, playback, zoom, clipboard, import) and the chat's. Rules
-  are pure functions beside the components that use them (`timeline.ts`,
-  `editing.ts`, `markers.ts`, `playback.ts`, `panel.ts`, `frame.ts`,
-  `panels.ts`, `sticky-plan.ts`, `spring.ts`), each with a unit test.
-- **Edits.** The timeline is a UI SDK primitive whose value is the whole edit.
-  Every edit, from a drag, a key, the player or an agent, is one change with
-  its source; UI SDK's `createHistory` records it for undo, and the data source
-  saves it.
-- **Data.** Components depend on one interface, `EditorDataSource`
-  ([src/data/data-source.ts](src/data/data-source.ts)). The only
-  implementation is in memory, seeded with dummy data
-  ([src/data/memory](src/data/memory)). The server component reads the first
-  snapshot; the client talks to the same interface through
-  `DataSourceProvider`. A real back end is swapped in at
-  [src/data/index.ts](src/data/index.ts) and nothing else changes.
-- **UI SDK.** Interactive parts are [UI SDK](https://ui-sdk.dev) components and
-  behaviours: `Resizable`, `Menu`, `Tooltip`, `Popover`, `Dialog`, `Select`,
-  `Slider`, `SegmentedControl`, `Toolbar`, `Toggle` and `ToggleGroup`,
-  `Button`, `Textarea`, `Input`, `ScrollArea`, `Meter`, `Separator`,
-  `useShortcut`, `definePrimitive` and `createChange` for the timeline,
-  `createHistory`, and `createAgent`. Each is wrapped once, with its styling, in
-  [src/components/ui](src/components/ui), which is the only folder that imports
-  UI SDK; features import the wrappers.
-- **Styling.** Tailwind CSS classes in the components. The Tailwind theme is
-  generated from `DESIGN.md` and has no defaults, so a class can only name a
-  token.
-  [docs/provenance.md](docs/provenance.md) lists which behaviour comes from
-  UI SDK and which is ported from Onlook.
+The full plan is [docs/architecture.md](docs/architecture.md), and every product
+decision, with its reason, is in [docs/decisions.md](docs/decisions.md).
 
 ## Design system
 
@@ -235,111 +211,64 @@ scripts/                     token generator, token check, dev aids
 DESIGN.md  →  tokens.css (Tailwind theme) + tokens.ts  →  components/ui  →  features
 ```
 
-[AGENTS.md](AGENTS.md) is the working rulebook: the layers, how to add a UI
-SDK component, how to style, how focus works. Read it before changing `src/`.
+- [DESIGN.md](DESIGN.md) holds every colour, size, radius, type level and
+  duration, in Google's [design.md](https://github.com/google-labs-code/design.md)
+  format. `npm run tokens:build` generates the Tailwind theme from it, with every
+  Tailwind default removed, so **a class can only name a token**.
+- [src/components/ui](src/components/ui) wraps each [UI SDK](https://ui-sdk.dev)
+  component once, with its styling. It is the only folder that imports UI SDK.
+- `npm run lint` fails on a class that is not a token (`p-5`, `w-[37px]`), on a
+  literal colour, and on an import that breaks the layers.
 
-1. [DESIGN.md](DESIGN.md) is the source of truth, in Google's
-   [design.md](https://github.com/google-labs-code/design.md) format: tokens in
-   YAML front matter, rationale in prose. `npm run design:lint` validates it.
-2. `npm run tokens:build` parses it with the linter's own parser and writes
-   [src/design-system/tokens.css](src/design-system/tokens.css) (the Tailwind
-   theme, with every Tailwind default removed) and `tokens.ts` (the numbers
-   behaviour code needs). A unit test fails if the committed files are not what
-   `DESIGN.md` generates.
-3. [src/design-system/theme.css](src/design-system/theme.css) sets every
-   `--ui-*` token of UI SDK's stylesheet from a generated token. A unit test
-   fails if one is missing or is a literal.
-4. [src/components/ui](src/components/ui) wraps each UI SDK component with
-   Tailwind classes; features compose those.
-5. Components use tokens only. `npm run lint` fails on a class that does not
-   exist or carries a value of its own (`p-5`, `w-[37px]`, `z-10`), on a
-   literal colour, length or duration in any stylesheet, on a colour literal in
-   any component, and on an import of UI SDK outside `src/components/ui`.
+[AGENTS.md](AGENTS.md) is the working rulebook: read it before changing `src/`.
 
-The linter reports no errors and two warnings on `DESIGN.md`, both expected:
-timestamps are `#606060` on `#060606` (3.2:1, as in the benchmark), and the
-published linter (0.4.0) does not yet know the `motion` section its own
-specification defines.
-
-## How to change things
-
-**A design value** (a colour, a size, a duration): edit [DESIGN.md](DESIGN.md),
-run `npm run tokens:build`, commit both. Never edit `tokens.css` or `tokens.ts`.
-
-**A new token:** add it to `DESIGN.md` under `colors`, `typography`, `rounded`,
-`spacing` (plain steps, `size.*` for the size of a thing, `layout.*` for the
-frame of the window), `motion`, or `extensions` (shadows, opacity, stacking
-order, the spring). Regenerate. It appears as a class: `bg-<colour>`,
-`text-<type level>`, `rounded-<radius>`, `shadow-<name>`, `motion-<name>`, and
-for every length `p-<name>`, `w-<name>`, `size-<name>` and so on. Opacity and
-stacking order are used as `opacity-(--opacity-<name>)` and
-`z-(--layer-<name>)`.
-
-**A component:** if UI SDK has it, add `src/components/ui/<name>.tsx` (steps in
-[AGENTS.md](AGENTS.md), "Adding a UI SDK component") and use it from a feature.
-
-**Content** (the project, frames, transcript, models): edit
-[src/data/memory/seed.ts](src/data/memory/seed.ts).
-
-**The data source:** implement `EditorDataSource` and return it from
-`createDataSource` in [src/data/index.ts](src/data/index.ts); read the first
-snapshot from it in `getInitialSnapshot`. No component changes.
-
-**A behaviour's rule** (a limit, a threshold): if it is a number, it is a token
-in `DESIGN.md` (`spacing.layout.*`). If it is logic, it is a pure function in
-the feature's folder with a test next to it: change the test first.
-
-**A keyboard shortcut:** [src/features/editor/shortcuts.ts](src/features/editor/shortcuts.ts)
-for the keys and description, `EditorShortcuts.tsx` for what it does.
-
-**An icon:** [src/components/ui/icon.tsx](src/components/ui/icon.tsx).
-The onclip mark is `Mark` in the same file; the standalone logo files (mark, wordmark
-for dark and light backgrounds) are in [public/brand/](public/brand/), and the favicon is
-[src/app/icon.svg](src/app/icon.svg). Keep all four in step.
-
-**A route:** add a folder under `src/app/` as usual in the App Router. The
-editor is `src/app/page.tsx`, a server component that loads the snapshot and
-renders `EditorShell`.
-
-## Testing strategy
+## Testing
 
 Tests are written before the code they cover.
 
-| Layer      | Where                                                           | What it proves                                                                                         |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Static     | `tsc`, ESLint, Prettier, design.md lint, token and class checks | Types hold; imports follow the layers; every class exists and is made of tokens; `DESIGN.md` is valid  |
-| Unit       | `src/**/*.test.ts`, `scripts/*.test.ts`                         | Each pure rule, with the numbers from Onlook's source; the stores; the data layer; the token generator |
-| Component  | `src/**/*.test.tsx` (jsdom)                                     | Roles, names, keyboard, focus and callbacks; an agent can find and drive every control                 |
-| End to end | `tests/e2e` (Chromium, production build)                        | Every behaviour listed above, in a real browser                                                        |
-| Visual     | `tests/visual` (Chromium, production build)                     | The app against the benchmark screenshots                                                              |
+| Layer      | Where                                    | What it proves                                                     |
+| ---------- | ---------------------------------------- | ------------------------------------------------------------------ |
+| Static     | `tsc`, ESLint, Prettier, token checks    | Types hold, imports follow the layers, every class is a token      |
+| Unit       | `src/**/*.test.ts`                       | Every pure rule, the stores, the data layer, the token generator   |
+| Component  | `src/**/*.test.tsx` (jsdom)              | Roles, names, keys and focus; an agent can find and drive controls |
+| End to end | `tests/e2e` (Chromium, production build) | Every behaviour, as a person does it, in a real browser            |
+| Visual     | `tests/visual`                           | Pixel comparison with benchmarks (set aside until new benchmarks)  |
 
-Counts at the time of writing: 322 unit and component tests in 27
-files, 100 end-to-end tests, 4 visual tests (set aside, see below). `node scripts/dev/mutate.mjs` breaks 18 rules
-one at a time and checks that a test fails each time (18 of 18).
+**436** unit and component tests and **123** end-to-end tests pass on every
+change. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs
+`npm run verify` on Windows.
 
-### Visual regression
+## Roadmap
 
-**Set aside.** The editor at `/` is now the video editor, which the Onlook
-benchmark does not show, so `tests/visual/benchmark.spec.ts` is skipped and the
-benchmark files are untouched. New benchmarks are captured from the new UI once
-it is approved by eye. What follows describes the method, which stays.
+- [x] **Slice 1**: the layout, the data seam, the timeline, the player, the
+      export dialog
+- [x] **Slice 2**: the left panel as the control panel; multi-select, nudge,
+      ripple delete, copy and paste, markers, J / K / L, track moves; media,
+      overlays, Inspect
+- [ ] **Slice 3**: the simulated agent in the chat, approvals, caption
+      generation, share links and the export flow
+- [ ] Real media, rendering and a real AI model
+- [ ] A back end, accounts and persistence
+- [ ] Phone and tablet layouts, a light theme
 
-The benchmark is three screenshots of Onlook Studio's design lab, in
-`tests/visual/benchmark/` (1280x720, 1440x900, 1920x1080). Each test loads the
-app at that size, takes a screenshot, and compares it with
-[pixelmatch](https://github.com/mapbox/pixelmatch). The diff image is attached
-to the report. A fourth test checks that the comparison can fail.
+Controls for later slices are already in place, named and reachable, and marked
+unavailable (Generate captions, Record a voiceover, Copy link, Export).
 
-- **Tolerance:** a pixel is different above a pixelmatch threshold of 0.1; a
-  size passes when at most **0.4% of its pixels** differ
-  ([tests/visual/tolerance.ts](tests/visual/tolerance.ts)).
-- **Measured:** 0.24% at 1280x720, 0.17% at 1440x900, 0.25% at 1920x1080.
-- **No masks.** The difference that remains is almost all icons and the logo,
-  which are not Onlook's ([docs/decisions.md](docs/decisions.md), 1).
-- The benchmark files are never written by a test run.
-- The benchmark was captured in Chromium on Windows, so the visual tests are
-  meaningful on Windows only; CI runs on `windows-latest`.
+## Built on a reusable foundation
 
-## Licence
+onclip grows out of [onlook-starter](https://github.com/Ayuxh-Pratap/onlook-starter):
+a Next.js and UI SDK editor shell (rail, resizable panels, mode switch, chat),
+driven by DESIGN.md and built test-first, with no video code. The foundation
+lives in its own repository so it can seed other products; onclip adds the
+video editor on top.
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## Credits and licence
+
+The editor shell is an independent rebuild of the shell of
+[Onlook Studio](https://github.com/onlook-dev/onlook). **onclip is not the
+Onlook product** and is not affiliated with or endorsed by Onlook; it ports some
+of Onlook's open-source logic under its Apache-2.0 licence (see
+[NOTICE](NOTICE) and [docs/provenance.md](docs/provenance.md)) and contains no
+Onlook logo or icon.
+
+Licensed under **Apache-2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
