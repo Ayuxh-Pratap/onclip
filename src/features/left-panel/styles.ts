@@ -29,3 +29,12 @@ export const ROW = cn(
 );
 
 export const ROW_NAME = 'truncate';
+
+/** A list of rows inside a section, with no indent of its own. */
+export const LIST_ROWS = 'm-0 flex list-none flex-col p-0';
+
+/** Cards in two columns, such as the media as a grid. */
+export const CARD_GRID = 'm-0 grid list-none grid-cols-2 gap-x-2 gap-y-3 p-0';
+
+/** What sits at the end of a row: a time, a length, a count. */
+export const ROW_META = 'ms-auto flex-none text-caption text-text-muted tabular-nums';
