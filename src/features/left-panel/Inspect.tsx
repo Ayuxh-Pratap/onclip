@@ -81,6 +81,7 @@ export function Inspect({ selection }: { selection: NonNullable<Selection> }) {
   );
 
   if (selection.kind === 'cue') return <CueInspect id={selection.id} close={close} />;
+  if (selection.kind === 'marker') return <MarkerInspect id={selection.id} close={close} />;
   const ids = selectedClipIds(selection);
   if (ids.length > 1) return <ManyInspect count={ids.length} close={close} />;
   return <ClipInspect id={ids[0] ?? ''} close={close} />;
@@ -143,7 +144,9 @@ function ClipInspect({ id, close }: { id: string; close: React.ReactNode }) {
         {isOverlayClip(clip) ? <OverlayFields clip={clip} set={set} /> : null}
         {isBlankClip(clip) ? <BlankFields clip={clip} set={set} /> : null}
       </fieldset>
-      <Timing clip={clip} />
+      <fieldset disabled={locked} className="m-0 flex min-w-0 flex-col border-0 p-0">
+        <Timing clip={clip} />
+      </fieldset>
     </>
   );
 }
@@ -267,6 +270,16 @@ function MediaFields({ clip, set }: { clip: MediaClip; set: SetField }) {
 function OverlayFields({ clip, set }: { clip: OverlayClip; set: SetField }) {
   return (
     <Section title="Layout">
+      {clip.overlay === 'element' ? (
+        <Prop label="Colour">
+          <TextField
+            label="Colour"
+            value={clip.color ?? ''}
+            prefix={<Swatch color={clip.color ?? ''} />}
+            onCommit={(v, e) => set('color', v.trim(), e)}
+          />
+        </Prop>
+      ) : null}
       <Position x={clip.x} y={clip.y} set={set} />
       <Prop label="Size">
         <NumberField
@@ -338,14 +351,76 @@ function Swatch({ color }: { color: string }) {
   );
 }
 
+/** The longest a start or a length can be typed, in seconds: ten minutes. */
+const LONGEST = 600;
+
+/** Where a clip starts and how long it runs, each typed in seconds as one undoable edit. */
 function Timing({ clip }: { clip: Clip }) {
+  const actions = useTimelineActions();
+  const seconds = (value: number) => Math.round(value * 100) / 100;
   return (
     <Section title="Timing">
       <Prop label="Time">
+        <NumberField
+          label="Start"
+          unit="Start"
+          value={seconds(clip.start)}
+          min={0}
+          max={LONGEST}
+          step={0.1}
+          onCommit={(start, event) => {
+            if (actions.setStart(clip.id, start, event)) actions.replay(clip.id);
+          }}
+        />
+        <NumberField
+          label="Length"
+          unit="Len"
+          value={seconds(clip.duration)}
+          min={0.1}
+          max={LONGEST}
+          step={0.1}
+          onCommit={(duration, event) => {
+            if (actions.setLength(clip.id, duration, event)) actions.replay(clip.id);
+          }}
+        />
+      </Prop>
+      <Prop label="Runs">
         <span className="text-row text-text-secondary tabular-nums" aria-label="Time">
           {formatTimecode(clip.start)} – {formatTimecode(clipEnd(clip))}
         </span>
       </Prop>
+    </Section>
+  );
+}
+
+/** A marker's name and time, each one undoable edit. */
+function MarkerInspect({ id, close }: { id: string; close: React.ReactNode }) {
+  const actions = useTimelineActions();
+  const marker = useTimeline((state) => state.timeline.markers.find((item) => item.id === id));
+  if (marker === undefined) return null;
+  return (
+    <Section title="Marker" action={close}>
+      <Prop label="Name">
+        <TextField
+          label="Marker name"
+          value={marker.label}
+          onCommit={(label, event) => actions.renameMarker(id, label, event)}
+        />
+      </Prop>
+      <Prop label="Time">
+        <NumberField
+          label="Marker time"
+          unit="At"
+          value={Math.round(marker.time * 100) / 100}
+          min={0}
+          max={LONGEST}
+          step={0.1}
+          onCommit={(time, event) => actions.moveMarker(id, time, event)}
+        />
+      </Prop>
+      <p className="m-0 text-row text-text-muted">
+        Alt and an arrow nudge it; Delete takes it away.
+      </p>
     </Section>
   );
 }
