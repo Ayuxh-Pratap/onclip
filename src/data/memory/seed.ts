@@ -7,6 +7,7 @@ import type {
   ModelOption,
   TranscriptMessage,
 } from '../types';
+import { createVideoSeed } from './video-seed';
 
 const PAGE_ID = 'canvas';
 
@@ -118,8 +119,8 @@ const models: ModelOption[] = [
 export function createSeedSnapshot(): EditorSnapshot {
   return structuredClone({
     project: {
-      id: 'checkout-redesign',
-      name: 'Checkout redesign',
+      id: 'sunday-sauce-4',
+      name: 'Sunday Sauce, episode 4',
       branch: 'ldavinci/skylark',
       sourceName: 'react-project-v1',
     },
@@ -131,5 +132,6 @@ export function createSeedSnapshot(): EditorSnapshot {
     models,
     selection: { modelId: 'sonnet', effort: 'medium' as const },
     usage: { contextTokens: 14_000 + (TURNS.length - 1) * 9_500, contextWindow: 200_000 },
+    video: createVideoSeed(),
   });
 }

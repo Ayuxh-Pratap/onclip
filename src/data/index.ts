@@ -3,7 +3,7 @@ import { createMemoryDataSource } from './memory/memory-data-source';
 import { createSeedSnapshot } from './memory/seed';
 import type { EditorSnapshot } from './types';
 
-export type { EditorDataSource, SendMessageInput } from './data-source';
+export type { EditorDataSource, ImportFile, SendMessageInput } from './data-source';
 export { DataSourceError } from './data-source';
 export type * from './types';
 

@@ -1,4 +1,11 @@
-import type { EditorSnapshot, ModelSelection, TranscriptMessage } from './types';
+import type {
+  EditorSnapshot,
+  Project,
+  MediaAsset,
+  ModelSelection,
+  Timeline,
+  TranscriptMessage,
+} from './types';
 
 export interface SendMessageInput {
   text: string;
@@ -17,6 +24,19 @@ export interface EditorDataSource {
   clearTranscript(): Promise<void>;
   /** Stores the model and effort for the next message and returns what was stored. */
   setModel(selection: ModelSelection): Promise<ModelSelection>;
+  /** Stores the video's edits (clips, captions, format) and returns what was stored. */
+  saveTimeline(timeline: Timeline): Promise<Timeline>;
+  /** Gives the project a new name and returns the project as stored. */
+  renameProject(name: string): Promise<Project>;
+  /** Adds files to the project's media and returns them as stored. */
+  importMedia(files: ImportFile[]): Promise<MediaAsset[]>;
+}
+
+/** A file to import: its name, what it holds, and how long it runs (none for a still). */
+export interface ImportFile {
+  name: string;
+  kind: MediaAsset['kind'];
+  length?: number;
 }
 
 export class DataSourceError extends Error {

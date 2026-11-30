@@ -7,7 +7,7 @@ describe('seed', () => {
   const seed = createSeedSnapshot();
 
   it('is the sample project', () => {
-    expect(seed.project.name).toBe('Checkout redesign');
+    expect(seed.project.name).toBe('Sunday Sauce, episode 4');
     expect(seed.project.branch).toBe('ldavinci/skylark');
     expect(seed.pages.map((page) => page.name)).toEqual(['Canvas']);
   });
@@ -40,6 +40,72 @@ describe('seed', () => {
     const other = createSeedSnapshot();
     other.frames.length = 0;
     expect(createSeedSnapshot().frames).toHaveLength(9);
+  });
+});
+
+describe('video seed', () => {
+  const { video } = createSeedSnapshot();
+
+  it('is a 30 fps, 16:9 project with five tracks, top to bottom', () => {
+    expect(video.fps).toBe(30);
+    expect(video.timeline.ratio).toBe('16:9');
+    expect(video.tracks.map((track) => track.name)).toEqual([
+      'Overlays',
+      'Video',
+      'Voiceover',
+      'Music',
+      'Captions',
+    ]);
+  });
+
+  it('has six shots, a voiceover and two pieces of music', () => {
+    expect(video.assets.filter((asset) => asset.kind === 'video')).toHaveLength(6);
+    expect(video.assets.filter((asset) => asset.kind === 'voice')).toHaveLength(1);
+    expect(video.assets.filter((asset) => asset.kind === 'music')).toHaveLength(2);
+  });
+
+  it('cuts four shots, two titles, the voiceover and music, and no captions', () => {
+    const on = (track: string) => video.timeline.clips.filter((clip) => clip.track === track);
+    expect(on('video').map((clip) => clip.start)).toEqual([0, 8, 15, 24]);
+    expect(on('text').map((clip) => ('text' in clip ? clip.text : ''))).toEqual([
+      'Sunday Sauce',
+      'Lina Moreau · Episode 4',
+    ]);
+    expect(on('voice')).toHaveLength(1);
+    expect(on('music')).toHaveLength(1);
+    expect(video.timeline.cues).toEqual([]);
+  });
+
+  it('places every media clip on an asset that exists', () => {
+    const ids = new Set(video.assets.map((asset) => asset.id));
+    for (const clip of video.timeline.clips) {
+      if ('assetId' in clip) expect(ids.has(clip.assetId)).toBe(true);
+    }
+  });
+});
+
+describe('video seed, slice 2', () => {
+  const { video } = createSeedSnapshot();
+
+  it('offers photos and elements for the Overlays track', () => {
+    expect(video.assets.filter((asset) => asset.kind === 'photo').length).toBeGreaterThanOrEqual(2);
+    expect(video.assets.filter((asset) => asset.kind === 'element').length).toBeGreaterThanOrEqual(
+      3,
+    );
+    for (const asset of video.assets) {
+      if (asset.kind === 'photo' || asset.kind === 'element') expect(asset.length).toBeUndefined();
+    }
+  });
+
+  it('opens with every track on, unlocked and at full level, no markers, boxed captions', () => {
+    expect(video.timeline.markers).toEqual([]);
+    expect(video.timeline.captionStyle).toBe('box');
+    expect(video.timeline.tracks.music).toEqual({
+      muted: false,
+      hidden: false,
+      locked: false,
+      volume: 100,
+    });
   });
 });
 
@@ -117,6 +183,50 @@ describe('memory data source', () => {
     await expect(source.setModel({ modelId: 'nope', effort: null })).rejects.toBeInstanceOf(
       DataSourceError,
     );
+  });
+
+  it('stores the timeline and returns a copy of it', async () => {
+    const source = createMemoryDataSource();
+    const { video } = await source.getSnapshot();
+    const next = {
+      ...video.timeline,
+      ratio: '9:16' as const,
+      clips: video.timeline.clips.slice(1),
+    };
+    const stored = await source.saveTimeline(next);
+
+    expect(stored).toEqual(next);
+    expect(stored).not.toBe(next);
+    expect((await source.getSnapshot()).video.timeline).toEqual(next);
+  });
+
+  it('imports files into the media and returns them with ids of their own', async () => {
+    const source = createMemoryDataSource();
+    const [first, second] = await source.importMedia([
+      { name: 'Market walk.mp4', kind: 'video', length: 11 },
+      { name: 'Logo.png', kind: 'photo' },
+    ]);
+    expect(first).toMatchObject({ name: 'Market walk.mp4', kind: 'video', length: 11 });
+    expect(second?.kind).toBe('photo');
+    expect(first?.id).not.toBe(second?.id);
+    const { video } = await source.getSnapshot();
+    expect(video.assets.map((asset) => asset.name)).toContain('Logo.png');
+  });
+
+  it('refuses an import with no name', async () => {
+    const source = createMemoryDataSource();
+    await expect(
+      source.importMedia([{ name: ' ', kind: 'music', length: 3 }]),
+    ).rejects.toBeInstanceOf(DataSourceError);
+  });
+
+  it('renames the project, trimmed, and refuses an empty name', async () => {
+    const source = createMemoryDataSource();
+    expect(await source.renameProject('  Sunday Sauce, cut 2 ')).toMatchObject({
+      name: 'Sunday Sauce, cut 2',
+    });
+    expect((await source.getSnapshot()).project.name).toBe('Sunday Sauce, cut 2');
+    await expect(source.renameProject('   ')).rejects.toBeInstanceOf(DataSourceError);
   });
 
   it('hands out copies, so a caller cannot change the stored data', async () => {

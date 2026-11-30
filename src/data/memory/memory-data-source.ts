@@ -11,6 +11,7 @@ export function createMemoryDataSource(
 ): EditorDataSource {
   const state = structuredClone(seed);
   let sent = 0;
+  let imported = 0;
 
   return {
     async getSnapshot() {
@@ -43,6 +44,30 @@ export function createMemoryDataSource(
           : null;
       state.selection = { modelId: model.id, effort };
       return { ...state.selection };
+    },
+
+    async renameProject(name) {
+      const trimmed = name.trim();
+      if (trimmed === '') throw new DataSourceError('A project needs a name.');
+      state.project.name = trimmed;
+      return structuredClone(state.project);
+    },
+
+    async importMedia(files) {
+      if (files.some((file) => file.name.trim() === '')) {
+        throw new DataSourceError('A file to import needs a name.');
+      }
+      const added = files.map((file) => {
+        imported += 1;
+        return { ...file, name: file.name.trim(), id: `imported-${imported}` };
+      });
+      state.video.assets.push(...added);
+      return structuredClone(added);
+    },
+
+    async saveTimeline(timeline) {
+      state.video.timeline = structuredClone(timeline);
+      return structuredClone(state.video.timeline);
     },
   };
 }
