@@ -1,14 +1,25 @@
 'use client';
 
+import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Menu, MenuContent, MenuContextTrigger, MenuItem } from '@/components/ui/menu';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Toggle, ToggleGroup } from '@/components/ui/toggle';
 import { Tooltip } from '@/components/ui/tooltip';
-import type { MediaKind } from '@/data';
+import type { MediaAsset, MediaKind } from '@/data';
+import { useDataSource } from '@/data/DataSourceProvider';
+import { clipsUsing } from '@/features/timeline/editing';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
 import type { MediaLayout } from '@/features/editor/store';
-import { useTimeline } from '@/features/timeline/TimelineProvider';
+import { useTimeline, useTimelineActions } from '@/features/timeline/TimelineProvider';
 import { AssetCard, AssetRow } from './AssetRow';
 import { Hint, Section } from './fields';
 import { CARD_GRID, LIST_ROWS, SECTION_HEADER_WITH_ACTION, SECTION_TITLE } from './styles';
@@ -120,7 +131,11 @@ function MediaGroup({
   layout: MediaLayout;
 }) {
   const assets = useTimeline(
-    useShallow((state) => state.assets.filter((asset) => kinds.includes(asset.kind))),
+    useShallow((state) =>
+      state.assets.filter(
+        (asset) => kinds.includes(asset.kind) && !state.removedAssets.includes(asset.id),
+      ),
+    ),
   );
   return (
     <Section title={title} count={assets.length}>
@@ -130,11 +145,71 @@ function MediaGroup({
         <ul className={layout === 'grid' ? CARD_GRID : LIST_ROWS}>
           {assets.map((asset) => (
             <li key={asset.id} className="min-w-0">
-              {layout === 'grid' ? <AssetCard asset={asset} /> : <AssetRow asset={asset} />}
+              <MediaFile asset={asset} layout={layout} />
             </li>
           ))}
         </ul>
       )}
     </Section>
+  );
+}
+
+/**
+ * A file in the media, as a row or a card, marked when clips use it. Its right-click menu
+ * deletes it: at once when no clip uses it, after a warning when some do, and then those clips
+ * go too, as one undoable edit.
+ */
+function MediaFile({ asset, layout }: { asset: MediaAsset; layout: MediaLayout }) {
+  const actions = useTimelineActions();
+  const source = useDataSource();
+  const inUse = useTimeline((state) => clipsUsing(state.timeline, asset.id));
+  const [warning, setWarning] = useState(false);
+  const remove = (event?: Event): void => {
+    actions.removeFile(asset, event);
+    source.removeMedia(asset.id).catch(() => {});
+  };
+  const clips = `${inUse} clip${inUse === 1 ? '' : 's'}`;
+
+  return (
+    <>
+      <Menu
+        onAction={(value, details) => {
+          if (value !== 'delete') return;
+          if (inUse === 0) remove(details.event);
+          else setWarning(true);
+        }}
+      >
+        <MenuContextTrigger className="block min-w-0">
+          {layout === 'grid' ? (
+            <AssetCard asset={asset} inUse={inUse} />
+          ) : (
+            <AssetRow asset={asset} inUse={inUse} />
+          )}
+        </MenuContextTrigger>
+        <MenuContent aria-label={asset.name} className="w-menu">
+          <MenuItem value="delete">Delete from media</MenuItem>
+        </MenuContent>
+      </Menu>
+      <AlertDialog open={warning} onOpenChange={setWarning}>
+        <AlertDialogContent className="w-export-panel">
+          <AlertDialogTitle>Delete {asset.name}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {clips} on the timeline {inUse === 1 ? 'uses' : 'use'} it, and{' '}
+            {inUse === 1 ? 'goes' : 'go'} with it. Undo puts the {inUse === 1 ? 'clip' : 'clips'}{' '}
+            back; the file stays out of the media.
+          </AlertDialogDescription>
+          <div className="flex justify-end gap-2">
+            <AlertDialogClose>Cancel</AlertDialogClose>
+            <AlertDialogClose
+              variant="inverse"
+              value="confirm"
+              onClick={(event) => remove(event.nativeEvent)}
+            >
+              Delete file and {inUse === 1 ? 'clip' : clips}
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

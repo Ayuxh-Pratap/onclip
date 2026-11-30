@@ -27,10 +27,23 @@ interface AssetProps {
   label?: string;
   /** Called after the file is added, as a chooser closes. */
   onAdded?: () => void;
+  /** How many clips on the timeline use the file; marked when any do. */
+  inUse?: number;
+}
+
+/** The mark on a file that clips on the timeline use. */
+function InUseDot({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      title="On the timeline"
+      className={cn('size-1-5 flex-none rounded-full bg-primary', className)}
+    />
+  );
 }
 
 /** A press adds the file at the playhead; a drag drops it on the timeline where it is let go. */
-function useAssetButton({ asset, where = 'track', label, onAdded }: AssetProps) {
+function useAssetButton({ asset, where = 'track', label, onAdded, inUse = 0 }: AssetProps) {
   const actions = useTimelineActions();
   return {
     'aria-label': label ?? `Add ${asset.name} at the playhead`,
@@ -44,6 +57,7 @@ function useAssetButton({ asset, where = 'track', label, onAdded }: AssetProps) 
       onAdded?.();
     },
     'data-asset': asset.id,
+    'data-in-use': inUse > 0 ? String(inUse) : undefined,
   };
 }
 
@@ -54,8 +68,11 @@ export function AssetRow(props: AssetProps) {
     <Button className={ROW} {...useAssetButton(props)}>
       <Icon name={KIND_ICON[asset.kind]} size="sm" />
       <span className={ROW_NAME}>{asset.name}</span>
+      {(props.inUse ?? 0) > 0 ? <InUseDot className="ms-auto" /> : null}
       {asset.length === undefined ? null : (
-        <span className={ROW_META}>{formatShort(asset.length)}</span>
+        <span className={cn(ROW_META, (props.inUse ?? 0) > 0 && 'ms-0')}>
+          {formatShort(asset.length)}
+        </span>
       )}
     </Button>
   );
@@ -84,6 +101,7 @@ export function AssetCard(props: AssetProps) {
         )}
       >
         <Icon name={KIND_ICON[asset.kind]} size="lg" />
+        {(props.inUse ?? 0) > 0 ? <InUseDot className="absolute start-1-5 top-1-5" /> : null}
         {asset.length === undefined ? null : (
           <span className="absolute end-1 bottom-1 rounded-xs bg-scrim px-1 text-caption text-text-secondary tabular-nums">
             {formatShort(asset.length)}

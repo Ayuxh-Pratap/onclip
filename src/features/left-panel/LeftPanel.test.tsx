@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSeedSnapshot } from '@/data/memory/seed';
 import type { EditorState } from '@/features/editor/store';
@@ -133,6 +133,46 @@ describe('Inspect', () => {
     await user.click(screen.getByRole('radio', { name: 'Rise' }));
     // Lina Moreau · Episode 4 runs from 0:04 to 0:12.
     expect(timeline.getState()).toMatchObject({ time: 4, playing: true, playTo: 12 });
+  });
+
+  it('does not replay once Replay on change is off', async () => {
+    const { user, timeline } = renderPanel();
+    act(() => {
+      timeline.getState().setReplayOnChange(false);
+      timeline.getState().seek(20);
+    });
+    await user.click(screen.getByRole('radio', { name: 'Rise' }));
+    expect(timeline.getState()).toMatchObject({ time: 20, playing: false });
+  });
+
+  it("sets a clip's start and length, each one undoable edit", async () => {
+    const { user, timeline } = renderPanel();
+    const length = screen.getByRole('textbox', { name: 'Length' });
+    await user.clear(length);
+    await user.type(length, '3{Enter}');
+    expect(undoTop(timeline).clips.find((clip) => clip.id === 'x2')).toMatchObject({
+      start: 4,
+      duration: 3,
+    });
+    const start = screen.getByRole('textbox', { name: 'Start' });
+    await user.clear(start);
+    await user.type(start, '5{Enter}');
+    expect(undoTop(timeline).clips.find((clip) => clip.id === 'x2')).toMatchObject({
+      start: 5,
+      duration: 3,
+    });
+  });
+
+  it('colours a shape, and offers no colour for a photo', async () => {
+    const { user, timeline } = renderView('text');
+    await user.click(screen.getByRole('button', { name: 'Add a shape' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Circle' }));
+    const colour = screen.getByRole('textbox', { name: 'Colour' });
+    await user.clear(colour);
+    await user.type(colour, '#ff8800{Enter}');
+    expect(
+      undoTop(timeline).clips.find((clip) => 'overlay' in clip && clip.overlay === 'element'),
+    ).toMatchObject({ color: '#ff8800' });
   });
 
   it('says what a clip with no source is: a blank, a shape', () => {
@@ -420,6 +460,62 @@ describe('the media', () => {
     expect(
       screen.getByRole('button', { name: 'Add Market walk.mp4 at the playhead' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('files in use', () => {
+  it('marks the files that clips on the timeline use', () => {
+    renderView('media');
+    const used = (name: string) =>
+      screen
+        .getByRole('button', { name: `Add ${name} at the playhead` })
+        .getAttribute('data-in-use');
+    expect(used('Kitchen wide.mp4')).toBe('1');
+    expect(used('Basil.mp4')).toBeNull();
+  });
+
+  it('deletes a file no clip uses at once', async () => {
+    const { user, timeline, source } = renderView('media');
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Add Basil.mp4 at the playhead' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete from media' }));
+    expect(
+      screen.queryByRole('button', { name: 'Add Basil.mp4 at the playhead' }),
+    ).not.toBeInTheDocument();
+    expect(timeline.getState().removedAssets).toEqual(['a5']);
+    await waitFor(async () =>
+      expect((await source.getSnapshot()).video.assets.some((asset) => asset.id === 'a5')).toBe(
+        false,
+      ),
+    );
+  });
+
+  it('warns before deleting a file in use, then takes its clips out as one undoable edit', async () => {
+    const { user, timeline } = renderView('media');
+    fireEvent.contextMenu(
+      screen.getByRole('button', { name: 'Add Kitchen wide.mp4 at the playhead' }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete from media' }));
+    const warning = await screen.findByRole('alertdialog', { name: 'Delete Kitchen wide.mp4?' });
+    expect(warning).toHaveTextContent('1 clip on the timeline uses it');
+    await user.click(within(warning).getByRole('button', { name: 'Delete file and clip' }));
+    expect(undoTop(timeline).clips.some((clip) => 'assetId' in clip && clip.assetId === 'a1')).toBe(
+      false,
+    );
+    expect(timeline.getState().removedAssets).toEqual(['a1']);
+    expect(
+      screen.getByRole('button', { name: 'Undo: Deleted Kitchen wide.mp4 and 1 clip' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the file when the warning is cancelled', async () => {
+    const { user, timeline } = renderView('media');
+    fireEvent.contextMenu(
+      screen.getByRole('button', { name: 'Add Kitchen wide.mp4 at the playhead' }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete from media' }));
+    const warning = await screen.findByRole('alertdialog', { name: 'Delete Kitchen wide.mp4?' });
+    await user.click(within(warning).getByRole('button', { name: 'Cancel' }));
+    expect(timeline.getState().removedAssets).toEqual([]);
   });
 });
 

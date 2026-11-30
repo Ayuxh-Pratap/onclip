@@ -154,7 +154,11 @@ function MediaChooser({
   word: string;
 }) {
   const actions = useTimelineActions();
-  const assets = useTimeline(useShallow((state) => mediaFor(state.assets, track)));
+  const assets = useTimeline(
+    useShallow((state) =>
+      mediaFor(state.assets, track).filter((asset) => !state.removedAssets.includes(asset.id)),
+    ),
+  );
   const importing = useTimeline((state) => state.importing.length > 0);
   const startImport = useImport();
   // The tile, held in state so the chooser can be anchored to it while rendering.
