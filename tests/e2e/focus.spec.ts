@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { canvas, openEditor, toolbar } from './helpers';
+import { openEditor, timeline, tools } from './helpers';
 
 /** The outline painted on whatever has focus. */
 const focusOutline = (page: Page): Promise<string> =>
@@ -24,7 +24,7 @@ test.describe('focus ring', () => {
     page,
   }) => {
     await openEditor(page);
-    const files = page.getByRole('button', { name: 'Files' });
+    const files = page.getByRole('button', { name: 'Media', exact: true });
     await files.click();
     await expect(files).toBeFocused();
     expect(await focusOutline(page)).toBe('none');
@@ -39,24 +39,24 @@ test.describe('focus ring', () => {
     page,
   }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Files' }).click();
+    await page.getByRole('button', { name: 'Media', exact: true }).click();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('button', { name: 'Artifacts' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Overlays', exact: true })).toBeFocused();
     expect(await focusOutline(page)).toBe(RING);
-    await page.getByRole('button', { name: 'Artifacts' }).click();
+    await page.getByRole('button', { name: 'Overlays', exact: true }).click();
     expect(await focusOutline(page)).toBe('none');
   });
 
-  test('a tool chosen with the pointer gives focus to the canvas, with no ring on the tool', async ({
+  test('a tool chosen with the pointer gives focus to the timeline, with no ring on the tool', async ({
     page,
   }) => {
     await openEditor(page);
-    const pan = toolbar(page).getByRole('button', { name: 'Pan' });
+    const pan = tools(page).getByRole('button', { name: 'Pan' });
     await pan.click();
     await expect(pan).toHaveAttribute('aria-pressed', 'true');
-    await expect(canvas(page)).toBeFocused();
+    await expect(timeline(page)).toBeFocused();
     await page.keyboard.press('Space');
-    await expect(canvas(page)).toBeFocused();
+    await expect(timeline(page)).toBeFocused();
     expect(await pan.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('none');
   });
 

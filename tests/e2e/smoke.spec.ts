@@ -44,3 +44,21 @@ test('the brand assets are served for use outside the app', async ({ request }) 
     expect(response.headers()['content-type'], path).toContain('image/svg+xml');
   }
 });
+
+test('the production build carries no part of Agentation, the development toolbar', async ({
+  page,
+  request,
+}) => {
+  const scripts: string[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script') scripts.push(response.url());
+  });
+  await page.goto('/');
+  await expect(page.getByRole('main')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  for (const url of scripts) {
+    const body = await (await request.get(url)).text();
+    expect(body, url).not.toContain('agentation');
+  }
+  expect(await page.content()).not.toContain('agentation');
+});

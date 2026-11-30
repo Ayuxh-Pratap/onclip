@@ -1,18 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { chat, modeSwitch, openEditor, sidebar, toolbar, width } from './helpers';
+import { chat, dock, frame, modeSwitch, openEditor, sidebar, width } from './helpers';
 
-const design = (page: import('@playwright/test').Page) =>
-  page.getByRole('radio', { name: 'Design' });
+const edit = (page: import('@playwright/test').Page) => page.getByRole('radio', { name: 'Edit' });
 const preview = (page: import('@playwright/test').Page) =>
   page.getByRole('radio', { name: 'Preview' });
 
-test.describe('Design / Preview', () => {
-  test('opens in Design, with its underline shown', async ({ page }) => {
+test.describe('Edit / Preview', () => {
+  test('opens in Edit, with its underline shown', async ({ page }) => {
     await openEditor(page);
-    await expect(design(page)).toBeChecked();
+    await expect(edit(page)).toBeChecked();
     const underline = (radio: import('@playwright/test').Locator) =>
       radio.evaluate((element) => getComputedStyle(element, '::before').opacity);
-    expect(await underline(design(page))).toBe('1');
+    expect(await underline(edit(page))).toBe('1');
     expect(await underline(preview(page))).toBe('0');
   });
 
@@ -25,13 +24,13 @@ test.describe('Design / Preview', () => {
     await expect(modeSwitch(page)).toBeVisible();
   });
 
-  test('p and d switch mode from the keyboard', async ({ page }) => {
+  test('p and e switch mode from the keyboard', async ({ page }) => {
     await openEditor(page);
     await page.keyboard.press('p');
     await expect(preview(page)).toBeChecked();
     await expect(sidebar(page)).toBeHidden();
-    await page.keyboard.press('d');
-    await expect(design(page)).toBeChecked();
+    await page.keyboard.press('e');
+    await expect(edit(page)).toBeChecked();
     await expect(sidebar(page)).toBeVisible();
     await expect(chat(page)).toBeVisible();
   });
@@ -39,7 +38,7 @@ test.describe('Design / Preview', () => {
   test('the panels come back at the widths they had', async ({ page }) => {
     await openEditor(page);
     await page.keyboard.press('p');
-    await page.keyboard.press('d');
+    await page.keyboard.press('e');
     await expect.poll(() => width(sidebar(page))).toBe(319);
     await expect.poll(() => width(chat(page))).toBe(307);
   });
@@ -48,80 +47,39 @@ test.describe('Design / Preview', () => {
     await openEditor(page);
     await page.getByRole('textbox', { name: 'Message' }).pressSequentially('pad');
     await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('pad');
-    await expect(design(page)).toBeChecked();
+    await expect(edit(page)).toBeChecked();
   });
 });
 
-test.describe('toolbar fold', () => {
-  test('the drawing tools fold away in Preview, on a spring', async ({ page }) => {
+test.describe('Export', () => {
+  test('Export beside the switch opens a dialog over the dimmed editor, and Escape closes it', async ({
+    page,
+  }) => {
     await openEditor(page);
-    const full = await width(toolbar(page));
-    expect(full).toBe(351);
-
-    // Every painted frame is recorded in the page, so a busy machine cannot miss the motion.
-    const frames = await page.evaluate(async () => {
-      const bar = document.querySelector('[role="toolbar"]');
-      const seen: number[] = [];
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'p', code: 'KeyP', bubbles: true }),
-      );
-      for (let frame = 0; frame < 90; frame += 1) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        seen.push(bar?.getBoundingClientRect().width ?? 0);
-      }
-      return seen;
-    });
-    // Mid-flight frames exist: narrower than full, not yet folded. A jump cut has none.
-    const between = frames.filter((value) => value < full - 1 && value > 205);
-    expect(between.length).toBeGreaterThan(3);
-    // It only ever narrows, and it comes to rest folded.
-    expect(
-      frames.every((value, index) => index === 0 || value <= (frames[index - 1] ?? 0) + 0.5),
-    ).toBe(true);
-    await expect.poll(() => width(toolbar(page))).toBe(204);
-
-    await expect(toolbar(page).getByRole('button', { name: 'Select' })).toBeVisible();
-    await expect(toolbar(page).getByRole('button', { name: 'Start' })).toBeVisible();
-    const folded = toolbar(page).locator('[data-folded]');
-    await expect(folded).toHaveCount(2);
-    await expect(folded.first()).toHaveCSS('opacity', '0');
-    await expect(folded.first()).toHaveAttribute('inert', '');
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: 'MP4' })).toBeChecked();
+    // The editor stays as it was behind the dialog.
+    await expect(page.getByRole('radio', { name: 'Edit' })).toBeChecked();
+    await expect(page.locator('[data-slot="dialog-backdrop"]')).toHaveCSS(
+      'backdrop-filter',
+      'blur(4px)',
+    );
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(frame(page)).toBeVisible();
   });
+});
 
-  test('they unfold in Design', async ({ page }) => {
+test.describe('Preview', () => {
+  test('keeps only the video, play and the timecode', async ({ page }) => {
     await openEditor(page);
     await page.keyboard.press('p');
-    await expect.poll(() => width(toolbar(page))).toBe(204);
-    await page.keyboard.press('d');
-    await expect.poll(() => width(toolbar(page))).toBe(351);
-    await expect(toolbar(page).getByRole('button', { name: 'Text' })).toBeVisible();
-  });
-
-  test('in Preview the toolbar centres across the whole window', async ({ page }) => {
-    await openEditor(page);
-    await page.keyboard.press('p');
-    await expect.poll(() => width(toolbar(page))).toBe(204);
-    const box = await toolbar(page).boundingBox();
-    expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo(720, 0);
-  });
-
-  test('with reduced motion the fold lands at once', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openEditor(page);
-    const widths = await page.evaluate(async () => {
-      const bar = document.querySelector('[role="toolbar"]');
-      const seen: number[] = [];
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'p', code: 'KeyP', bubbles: true }),
-      );
-      for (let frame = 0; frame < 6; frame += 1) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        seen.push(bar?.getBoundingClientRect().width ?? 0);
-      }
-      return seen;
-    });
-    // No frame in between: the first painted width is already the folded one.
-    expect(new Set(widths.slice(1))).toEqual(new Set([204]));
+    await expect(dock(page)).toBeHidden();
+    const playback = page.getByRole('group', { name: 'Playback' });
+    await expect(playback.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(playback).toContainText('00:07.00 / 00:30.00');
   });
 });
 
@@ -133,7 +91,7 @@ test.describe('hide chrome', () => {
       await expect(sidebar(page)).toBeHidden();
       await expect(chat(page)).toBeHidden();
       await expect(modeSwitch(page)).toBeHidden();
-      await expect(toolbar(page)).toBeVisible();
+      await expect(frame(page)).toBeVisible();
 
       await page.keyboard.press(chord);
       await expect(sidebar(page)).toBeVisible();
@@ -157,42 +115,43 @@ test.describe('hide chrome', () => {
     await expect(sidebar(page)).toBeHidden();
   });
 
-  test('the toolbar centres across the window while the chrome is hidden', async ({ page }) => {
+  test('the frame centres across the window while the chrome is hidden', async ({ page }) => {
     await openEditor(page);
     await page.keyboard.press('Control+.');
-    const box = await toolbar(page).boundingBox();
-    expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo(720, 0);
+    await expect
+      .poll(async () => {
+        const box = await frame(page).boundingBox();
+        return (box?.x ?? 0) + (box?.width ?? 0) / 2;
+      })
+      .toBeCloseTo(720, 0);
   });
 });
 
 test.describe('rail views', () => {
-  test('Artifacts replaces Pages and Designs, and Files brings them back', async ({ page }) => {
+  test('the rail shows the six views; each fills the left panel', async ({ page }) => {
     await openEditor(page);
-    const files = page.getByRole('button', { name: 'Files' });
-    const artifacts = page.getByRole('button', { name: 'Artifacts' });
-    await expect(files).toHaveAttribute('aria-pressed', 'true');
-
-    await artifacts.click();
-    await expect(artifacts).toHaveAttribute('aria-pressed', 'true');
-    await expect(files).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByRole('region', { name: 'Artifacts' })).toBeVisible();
+    const media = page.getByRole('button', { name: 'Media', exact: true });
+    await media.click();
+    await expect(media).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('region', { name: 'Video' })).toBeVisible();
+    await page.getByRole('button', { name: 'Overlays', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Add over the video' })).toBeVisible();
+    await page.getByRole('button', { name: 'Captions', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Captions' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Designs' })).toHaveCount(0);
-    await expect(page.getByRole('searchbox', { name: 'Search artifacts' })).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('No artifacts.');
-    // The project stays named above either view.
-    await expect(page.getByRole('heading', { level: 1, name: 'Checkout redesign' })).toBeVisible();
-
-    await files.click();
-    await expect(page.getByRole('region', { name: 'Designs' })).toBeVisible();
+    // The project stays named above every view.
+    await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue(
+      'Sunday Sauce, episode 4',
+    );
   });
 
   test('the pressed view wears the pressed fill', async ({ page }) => {
     await openEditor(page);
-    await expect(page.getByRole('button', { name: 'Files' })).toHaveCSS(
+    await expect(page.getByRole('button', { name: 'Media', exact: true })).toHaveCSS(
       'background-color',
       'rgba(255, 255, 255, 0.15)',
     );
-    await expect(page.getByRole('button', { name: 'Artifacts' })).toHaveCSS(
+    await expect(page.getByRole('button', { name: 'Music', exact: true })).toHaveCSS(
       'background-color',
       'rgba(0, 0, 0, 0)',
     );

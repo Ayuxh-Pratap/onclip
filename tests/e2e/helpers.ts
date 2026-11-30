@@ -1,36 +1,31 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Opens the editor and waits until the canvas camera has been placed and the fonts are in. */
+/**
+ * Opens the editor and waits until it has hydrated (the player has measured its stage and sized
+ * the frame, which only the browser does) and the fonts are in. Until then no shortcut is
+ * registered.
+ */
 export async function openEditor(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(canvas(page)).toHaveAttribute('data-placed', '');
+  await expect(timeline(page)).toBeVisible();
+  await expect.poll(async () => (await frame(page).boundingBox())?.width ?? 0).toBeGreaterThan(100);
   await page.evaluate(() => document.fonts.ready);
 }
 
-export const canvas = (page: Page): Locator => page.getByRole('group', { name: 'Canvas' });
+export const timeline = (page: Page): Locator =>
+  page.getByRole('group', { name: 'Timeline', exact: true });
+export const dock = (page: Page): Locator => page.getByRole('region', { name: 'Timeline dock' });
+export const player = (page: Page): Locator => page.getByRole('region', { name: 'Player' });
+export const frame = (page: Page): Locator => page.locator('[data-frame]');
+export const clip = (page: Page, id: string): Locator => page.locator(`[data-clip="${id}"]`);
+export const timecode = (page: Page): Locator => page.getByLabel('Timecode');
 export const sidebar = (page: Page): Locator =>
   page.getByRole('complementary', { name: 'Sidebar' });
 export const chat = (page: Page): Locator => page.getByRole('complementary', { name: 'Chat' });
-export const toolbar = (page: Page): Locator => page.getByRole('toolbar', { name: 'Canvas tools' });
+/** The timeline tools (Select, Cut, Pan) in the dock bar. */
+export const tools = (page: Page): Locator => page.getByRole('group', { name: 'Timeline tools' });
 export const modeSwitch = (page: Page): Locator =>
   page.getByRole('radiogroup', { name: 'Editor mode' });
-
-export interface Camera {
-  x: number;
-  y: number;
-  zoom: number;
-}
-
-/** The canvas camera, read from the transform the world is painted with. */
-export async function camera(page: Page): Promise<Camera> {
-  return canvas(page)
-    .locator('> div')
-    .first()
-    .evaluate((world) => {
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(world).transform);
-      return { x: matrix.e, y: matrix.f, zoom: matrix.a };
-    });
-}
 
 export async function width(locator: Locator): Promise<number> {
   return (await locator.boundingBox())?.width ?? 0;

@@ -7,6 +7,14 @@ import { MAX_DIFFERENT, SIZES, THRESHOLD } from './tolerance';
 
 const BENCHMARK = join(__dirname, 'benchmark');
 
+// Set aside, not replaced: the benchmark is Onlook's frame canvas, and the editor at / is now the
+// onclip video editor (player and timeline). New benchmarks are captured from the new UI once the
+// person has approved it by eye (docs/decisions.md). The files in benchmark/ stay as they are.
+test.skip(
+  true,
+  'The Onlook benchmark no longer describes this screen; awaiting approved captures.',
+);
+
 /**
  * A screenshot of a page that has stopped changing: entrances are over and the transcript has
  * come to rest. Taken again until two in a row are identical.
