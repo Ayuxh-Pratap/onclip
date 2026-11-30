@@ -125,13 +125,17 @@ Every behaviour below is real state in typed React code and has tests.
   level, and Captions (the lines to edit, the look). Media in Overlays and
   Video opens a chooser of the project's files, with Upload from your
   computer. Selecting a clip opens Inspect, its fields each one undoable edit;
-  a text's Style (Title, Lower third, Caption, Quote) gives it that look. The
-  header holds the project's name, its format and Share.
+  a text's Style (Title, Lower third, Caption, Quote) gives it that look, Start
+  and Length are typed, a shape takes a colour, and each change replays the
+  clip (Replay on change, in the dock bar, turns that off). Media marks the
+  files in use and deletes a file from its right-click menu, warning first when
+  clips use it. The header holds the project's name, its format and Share.
 - **Editing.** Shift and a click, or Shift and a drag on an empty lane, select
   several clips, which then drag, delete, duplicate and nudge together. Alt and
   an arrow nudge (Shift for a second), Shift+Delete deletes and closes the gap,
   Control+C, X and V copy, cut and paste at the playhead. M adds a marker,
-  Shift+M and Alt+M jump between them. J, K and L shuttle. A clip dragged up or
+  Shift+M and Alt+M jump between them, and a pressed marker is chosen, nudged
+  and deleted like a clip. J, K and L shuttle. A clip dragged up or
   down moves to a track that takes it.
 
 ## What does not work yet

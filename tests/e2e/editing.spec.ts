@@ -109,6 +109,24 @@ test.describe('editing keys', () => {
     await expect(timecode(page)).toContainText('00:07.00');
   });
 
+  test('a pressed marker is chosen, nudged with Alt and an arrow, and deleted', async ({
+    page,
+  }) => {
+    await openEditor(page);
+    await page.keyboard.press('m');
+    await page.keyboard.press('End');
+    await page.getByRole('button', { name: 'Marker 1, 0:07' }).click();
+    await expect(page.getByRole('button', { name: 'Marker 1, 0:07' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('heading', { name: 'Marker' })).toBeVisible();
+    await page.keyboard.press('Alt+Shift+ArrowRight');
+    await expect(page.getByRole('button', { name: 'Marker 1, 0:08' })).toBeVisible();
+    await page.keyboard.press('Delete');
+    await expect(page.getByRole('button', { name: /^Marker 1/ })).toHaveCount(0);
+  });
+
   test('a marker is dragged along the ruler and deleted from its menu', async ({ page }) => {
     await openEditor(page);
     await page.keyboard.press('m');
@@ -273,6 +291,54 @@ test.describe('the left panel', () => {
       .toBeGreaterThan(listHeight * 2);
     await page.getByRole('button', { name: 'List' }).click();
     await expect.poll(async () => (await basil.boundingBox())?.height ?? 0).toBe(listHeight);
+  });
+
+  test('a file in use is marked, and deleting it warns, then takes its clips too', async ({
+    page,
+  }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Media', exact: true }).click();
+    const kitchen = page.getByRole('button', { name: 'Add Kitchen wide.mp4 at the playhead' });
+    await expect(kitchen).toHaveAttribute('data-in-use', '1');
+    await kitchen.click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Delete from media' }).click();
+    const warning = page.getByRole('alertdialog', { name: 'Delete Kitchen wide.mp4?' });
+    await warning.getByRole('button', { name: 'Delete file and clip' }).click();
+    await expect(kitchen).toHaveCount(0);
+    await expect(clip(page, 'v1')).toHaveCount(0);
+    await page.keyboard.press('Control+z');
+    await expect(clip(page, 'v1')).toHaveCount(1);
+  });
+
+  test('Replay on change can be switched off in the bar', async ({ page }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Replay on change' }).click();
+    await page.keyboard.press('End');
+    await page.getByRole('radio', { name: 'Rise' }).click();
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await expect(timecode(page)).toContainText('00:30.00');
+  });
+
+  test('Start and Length in Inspect move and stretch the clip', async ({ page }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Replay on change' }).click();
+    const before = (await clip(page, 'x2').boundingBox())?.width ?? 0;
+    const length = page.getByRole('textbox', { name: 'Length' });
+    await length.fill('4');
+    await length.press('Enter');
+    await expect
+      .poll(async () => (await clip(page, 'x2').boundingBox())?.width ?? 0)
+      .toBeCloseTo(before / 2, -1);
+  });
+
+  test('the shortcuts list is in two columns', async ({ page }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Help' }).click();
+    await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    const playback = await dialog.getByRole('region', { name: 'Playback' }).boundingBox();
+    const edit = await dialog.getByRole('region', { name: 'Edit' }).boundingBox();
+    expect(edit?.x ?? 0).toBeGreaterThan((playback?.x ?? 0) + (playback?.width ?? 0) - 1);
   });
 
   test('the project is renamed in its header, and Share opens', async ({ page }) => {

@@ -443,3 +443,36 @@ photo, film for footage, shapes for a shape) and keeps the track's colour. The
 rows of "On this track" show the same icons, without colour. Inspect names the
 kind of a clip that has no words (Kind: Blank, Shape, Photo...), with its
 source length when it has one.
+
+## 39. Replay on change can be switched off
+
+The dock bar's Replay on change switch (on at first) turns off the replay of
+37, for tweaking a long clip without it playing each time. It sits with Loop
+and Snap, in the timeline store (`replayOnChange`).
+
+## 40. Markers are chosen like clips
+
+A press on a marker moves the playhead to it and chooses it
+(`{ kind: 'marker', id }`): Alt and an arrow nudge it a frame, with Shift a
+second, Delete takes it away, each one undoable edit. Inspect shows its name and
+time to type.
+
+## 41. Start and length are typed in Inspect
+
+Timing has Start and Length in seconds, each one undoable edit through the
+same move and trim as a drag, so the same limits hold (a clip stops at its
+neighbours and at its file's length).
+
+## 42. A shape has a colour
+
+A shape starts in the design's primary text colour and Inspect's Layout
+offers Colour, as a blank's Fill does. A photo or a video laid over has none.
+
+## 43. Files in use are marked, and deleting one warns
+
+In the Media view a dot marks each file a clip on the timeline uses. A
+right-click offers Delete from media: a file no clip uses goes at once; for one
+in use a warning says how many clips use it, and confirming takes those clips
+out as one undoable edit. The file is stored as removed through
+`EditorDataSource.removeMedia`; in the session it stays known, so a clip that
+undo brings back still has its name, but the media no longer offers it.
