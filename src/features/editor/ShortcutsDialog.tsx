@@ -35,7 +35,7 @@ export function ShortcutsDialog() {
       <DialogContent className="w-[calc(var(--spacing-preview)+var(--spacing-menu))]">
         <DialogTitle>Keyboard shortcuts</DialogTitle>
         <DialogDescription>
-          Letters work while the canvas has focus, not while you are typing.
+          Letters work anywhere in the editor, not while you are typing.
         </DialogDescription>
         {SHORTCUT_GROUPS.map((group) => (
           <section key={group.title} aria-label={group.title} className="flex flex-col gap-1">

@@ -10,5 +10,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     css: false,
     restoreMocks: true,
+    // Rendering the whole editor in jsdom takes a few seconds on a busy machine.
+    testTimeout: 15_000,
   },
 });

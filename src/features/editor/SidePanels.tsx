@@ -45,7 +45,7 @@ interface SidePanelsProps {
  */
 export function SidePanels({ start, end }: SidePanelsProps) {
   const store = useEditorStoreApi();
-  const hidden = useEditor((state) => state.mode === 'preview' || state.chromeHidden);
+  const hidden = useEditor((state) => state.mode !== 'edit' || state.chromeHidden);
   const sidebar = useEditor((state) => state.panels.sidebar);
   const chat = useEditor((state) => state.panels.chat);
   const switchBox = useSwitchClearance();
@@ -59,6 +59,22 @@ export function SidePanels({ start, end }: SidePanelsProps) {
     const observer = new ResizeObserver(() => setWidth(element.getBoundingClientRect().width));
     observer.observe(element);
     return () => observer.disconnect();
+  }, []);
+
+  // A menu or chooser opened in a panel is drawn above everything, but it sits inside this group
+  // in the page. Resizable decides a handle press by where the pointer is, on the document, so a
+  // press on a popup over a panel's edge would start a resize and take the pointer from it. A
+  // press from a popup stops here, before it reaches the document.
+  useEffect(() => {
+    const element = group.current;
+    if (element === null) return;
+    const keep = (event: PointerEvent): void => {
+      if (event.target instanceof Element && event.target.closest('[popover]') !== null) {
+        event.stopPropagation();
+      }
+    };
+    element.addEventListener('pointerdown', keep);
+    return () => element.removeEventListener('pointerdown', keep);
   }, []);
 
   const sidebarMax = panelMax('sidebar', switchBox, width);

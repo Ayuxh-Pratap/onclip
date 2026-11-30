@@ -12,27 +12,31 @@ import {
   MenuTrigger,
 } from '@/components/ui/menu';
 import { Tooltip } from '@/components/ui/tooltip';
-import { useEditor } from '@/features/editor/EditorStoreProvider';
-import type { CanvasCommand } from '@/features/editor/store';
+import { useTimelineActions } from '@/features/timeline/TimelineProvider';
 import { PRODUCT_NAME } from '@/lib/product';
 
-const VIEW_ITEMS: readonly { command: CanvasCommand; label: string }[] = [
-  { command: 'zoom-actual', label: 'Actual Size' },
+type ViewCommand = 'zoom-in' | 'zoom-out' | 'zoom-fit';
+
+const VIEW_ITEMS: readonly { command: ViewCommand; label: string }[] = [
   { command: 'zoom-in', label: 'Zoom In' },
   { command: 'zoom-out', label: 'Zoom Out' },
-  { command: 'zoom-fit', label: 'Zoom to Fit (Shift+1)' },
-  { command: 'zoom-selection', label: 'Zoom to Selection (Shift+2)' },
+  { command: 'zoom-fit', label: 'Fit Timeline' },
 ];
 
 /**
- * The main menu. View drives the canvas camera. The other items belong to features that are
+ * The main menu. View zooms the timeline. The other items belong to features that are
  * out of scope (settings, tabs, undo, the desktop shell) and are disabled, not faked.
  */
 export function LogoMenu() {
-  const runCanvasCommand = useEditor((state) => state.runCanvasCommand);
+  const actions = useTimelineActions();
+  const run: Record<ViewCommand, () => void> = {
+    'zoom-in': actions.zoomIn,
+    'zoom-out': actions.zoomOut,
+    'zoom-fit': actions.fit,
+  };
 
   return (
-    <Menu onAction={(value) => runCanvasCommand(value as CanvasCommand)}>
+    <Menu onAction={(value) => run[value as ViewCommand]?.()}>
       <Tooltip label="Main Menu" side="right">
         <MenuTrigger aria-label={PRODUCT_NAME} size="lg">
           <Mark />

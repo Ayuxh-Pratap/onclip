@@ -1,19 +1,15 @@
 'use client';
 
-import { Icon, type IconName } from '@/components/ui/icon';
+import { Icon } from '@/components/ui/icon';
 import { Separator } from '@/components/ui/separator';
 import { Toggle, ToggleGroup } from '@/components/ui/toggle';
 import { useEditor } from '@/features/editor/EditorStoreProvider';
-import type { LeftView } from '@/features/editor/store';
+import { LEFT_VIEWS } from '@/features/editor/store';
+import { VIEW_ICONS, VIEW_NAMES } from '@/features/left-panel/views';
 import { HelpMenu } from './HelpMenu';
 import { LogoMenu } from './LogoMenu';
 
-const VIEWS: readonly { view: LeftView; label: string; icon: IconName }[] = [
-  { view: 'files', label: 'Files', icon: 'files' },
-  { view: 'artifacts', label: 'Artifacts', icon: 'artifacts' },
-];
-
-/** The icon rail: the main menu, the left panel's views, and Help. */
+/** The icon rail: the main menu, the left panel's six views, and Help. */
 export function Rail() {
   const leftView = useEditor((state) => state.leftView);
   const setLeftView = useEditor((state) => state.setLeftView);
@@ -30,25 +26,33 @@ export function Rail() {
       <ToggleGroup
         aria-label="Left panel view"
         orientation="vertical"
-        className="flex flex-col items-stretch gap-1"
+        className="flex flex-col items-stretch gap-0-5"
         value={[leftView]}
-        // One of the two views is always shown: pressing the current one keeps it.
+        // One view is always shown: pressing the current one keeps it.
         deselectable={false}
         onValueChange={(value) => {
-          const next = VIEWS.find((item) => item.view === value[0]);
-          if (next !== undefined) setLeftView(next.view);
+          const next = LEFT_VIEWS.find((view) => view === value[0]);
+          if (next !== undefined) setLeftView(next);
         }}
       >
-        {VIEWS.map(({ view, label, icon }) => (
-          <div key={view} className="flex flex-col items-center gap-1 py-1">
-            <Toggle value={view} aria-label={label} variant="ghost" size="lg" className="peer">
-              <Icon name={icon} />
+        {LEFT_VIEWS.map((view) => (
+          <div key={view} className="flex flex-col items-center gap-0-5 py-0-5">
+            <Toggle
+              value={view}
+              aria-label={VIEW_NAMES[view]}
+              variant="ghost"
+              size="lg"
+              className="peer"
+              // The view already chosen does not change the group, but a press still leaves Inspect.
+              onClick={() => setLeftView(view)}
+            >
+              <Icon name={VIEW_ICONS[view]} />
             </Toggle>
             <span
               aria-hidden="true"
               className="text-caption text-text-secondary peer-data-pressed:text-text-primary"
             >
-              {label}
+              {VIEW_NAMES[view]}
             </span>
           </div>
         ))}

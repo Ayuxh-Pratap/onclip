@@ -15,6 +15,10 @@ Element.prototype.getAnimations = () => [];
 Element.prototype.scrollIntoView = function scrollIntoView() {};
 Element.prototype.checkVisibility = () => true;
 Element.prototype.getClientRects = () => [] as unknown as DOMRectList;
+// Drags capture the pointer, which jsdom does not implement.
+Element.prototype.setPointerCapture ??= function setPointerCapture() {};
+Element.prototype.releasePointerCapture ??= function releasePointerCapture() {};
+Element.prototype.hasPointerCapture ??= () => false;
 document.elementFromPoint = () => null;
 document.elementsFromPoint = () => [];
 globalThis.ResizeObserver ??= class {

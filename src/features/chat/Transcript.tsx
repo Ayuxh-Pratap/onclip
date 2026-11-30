@@ -5,7 +5,9 @@ import { Icon } from '@/components/ui/icon';
 import {
   ScrollArea,
   ScrollAreaContent,
+  ScrollAreaScrollbar,
   ScrollAreaScrollToEnd,
+  ScrollAreaThumb,
   ScrollAreaViewport,
 } from '@/components/ui/scroll-area';
 import { useChat } from './ChatStoreProvider';
@@ -36,6 +38,9 @@ export function Transcript() {
           )}
         </ScrollAreaContent>
       </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical">
+        <ScrollAreaThumb />
+      </ScrollAreaScrollbar>
       <ScrollAreaScrollToEnd
         aria-label="Scroll to bottom"
         size="lg"

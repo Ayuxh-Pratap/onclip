@@ -15,8 +15,8 @@ describe('Rail', () => {
     expect(
       within(views)
         .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['', '']);
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Media', 'Overlays', 'Video', 'Voiceover', 'Music', 'Captions']);
   });
 
   it('shows the onclip mark, in the brand colour, on the logo button', () => {
@@ -46,46 +46,41 @@ describe('Rail', () => {
     expect(new Set(ids).size).toBe(2);
   });
 
-  it('shows Files as the pressed view at first', () => {
+  it('shows Media as the pressed view at first', () => {
     renderEditor(<Rail />);
-    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Artifacts' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: 'Media' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('switches the left panel view and moves the pressed state', async () => {
     const { user, editor } = renderEditor(<Rail />);
-    await user.click(screen.getByRole('button', { name: 'Artifacts' }));
-    expect(editor.getState().leftView).toBe('artifacts');
-    expect(screen.getByRole('button', { name: 'Artifacts' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Music' }));
+    expect(editor.getState().leftView).toBe('music');
+    expect(screen.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Media' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('keeps the current view when it is pressed again', async () => {
+  it('keeps the current view when it is pressed again, and leaves Inspect for it', async () => {
     const { user, editor } = renderEditor(<Rail />);
-    await user.click(screen.getByRole('button', { name: 'Files' }));
-    expect(editor.getState().leftView).toBe('files');
-    expect(screen.getByRole('button', { name: 'Files' })).toHaveAttribute('aria-pressed', 'true');
+    expect(editor.getState().inspecting).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Media' }));
+    expect(editor.getState()).toMatchObject({ leftView: 'media', inspecting: false });
+    expect(screen.getByRole('button', { name: 'Media' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('refuses to unpress the current view the way UI SDK expects, without a warning', async () => {
     const { user } = renderEditor(<Rail />);
     const warnings = await uiSdkWarningsAfter(() =>
-      user.click(screen.getByRole('button', { name: 'Files' })),
+      user.click(screen.getByRole('button', { name: 'Media' })),
     );
     expect(warnings).toEqual([]);
   });
 
   it('switches view from the keyboard', async () => {
     const { user, editor } = renderEditor(<Rail />);
-    screen.getByRole('button', { name: 'Artifacts' }).focus();
+    screen.getByRole('button', { name: 'Captions' }).focus();
     await user.keyboard('{Enter}');
-    expect(editor.getState().leftView).toBe('artifacts');
+    expect(editor.getState().leftView).toBe('caption');
   });
 
   it('opens the main menu with its items and submenus', async () => {
@@ -126,14 +121,12 @@ describe('Rail', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('sends a View command to the canvas', async () => {
-    const { user, editor } = renderEditor(<Rail />);
-    const commands: string[] = [];
-    editor.getState().registerCanvas((command) => commands.push(command));
+  it('zooms the timeline from View', async () => {
+    const { user, timeline } = renderEditor(<Rail />);
     await user.click(screen.getByRole('button', { name: 'onclip' }));
     await user.click(await screen.findByRole('menuitem', { name: 'View' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Zoom In' }));
-    expect(commands).toEqual(['zoom-in']);
+    expect(timeline.getState().zoom).toBe(38);
   });
 
   it('opens the keyboard shortcuts from Help', async () => {

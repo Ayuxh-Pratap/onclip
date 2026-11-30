@@ -4,21 +4,22 @@ import {
   selectCover,
   selectModeBandHidden,
   selectPanelsHidden,
+  LEFT_VIEWS,
   TOOLS,
 } from './store';
 
 const open = () => createEditorStore({ currentPageId: 'canvas' });
 
 describe('editor store', () => {
-  it('opens in Design with both panels at their default widths', () => {
+  it('opens in Edit with both panels at their default widths and the timeline docked', () => {
     const state = open().getState();
-    expect(state.mode).toBe('design');
+    expect(state.mode).toBe('edit');
+    expect(state.dockHeight).toBe(252);
     expect(state.chromeHidden).toBe(false);
-    expect(state.leftView).toBe('files');
+    expect(state.leftView).toBe('media');
+    expect(state.inspecting).toBe(true);
     expect(state.panels).toEqual({ sidebar: 259, chat: 307 });
-    expect(state.pagesHeight).toBeUndefined();
     expect(state.tool).toBe('select');
-    expect(state.selectedFrameId).toBeNull();
   });
 
   it('switches mode', () => {
@@ -30,7 +31,7 @@ describe('editor store', () => {
   it('keeps the same state object when the mode does not change', () => {
     const store = open();
     const before = store.getState();
-    store.getState().setMode('design');
+    store.getState().setMode('edit');
     expect(store.getState()).toBe(before);
   });
 
@@ -42,10 +43,26 @@ describe('editor store', () => {
     expect(store.getState().chromeHidden).toBe(false);
   });
 
-  it('switches the left panel view', () => {
+  it('has six left panel views: the media, then one per track', () => {
+    expect(LEFT_VIEWS).toEqual(['media', 'text', 'video', 'voice', 'music', 'caption']);
+  });
+
+  it('switches the left panel view, which puts Inspect aside until it is asked for again', () => {
     const store = open();
-    store.getState().setLeftView('artifacts');
-    expect(store.getState().leftView).toBe('artifacts');
+    store.getState().setLeftView('music');
+    expect(store.getState()).toMatchObject({ leftView: 'music', inspecting: false });
+    store.getState().setInspecting(true);
+    expect(store.getState().inspecting).toBe(true);
+    // Choosing the view already shown still puts Inspect aside.
+    store.getState().setLeftView('music');
+    expect(store.getState().inspecting).toBe(false);
+  });
+
+  it('shows the media as a list until a grid is chosen', () => {
+    const store = open();
+    expect(store.getState().mediaLayout).toBe('list');
+    store.getState().setMediaLayout('grid');
+    expect(store.getState().mediaLayout).toBe('grid');
   });
 
   it('clamps a panel width to its limits and the given maximum', () => {
@@ -58,14 +75,6 @@ describe('editor store', () => {
     expect(store.getState().panels).toEqual({ sidebar: 200, chat: 600 });
   });
 
-  it('stores the Pages height clamped to the panel', () => {
-    const store = open();
-    store.getState().setPagesHeight(900, 777);
-    expect(store.getState().pagesHeight).toBe(705);
-    store.getState().setPagesHeight(10, 777);
-    expect(store.getState().pagesHeight).toBe(72);
-  });
-
   it('picks a tool', () => {
     const store = open();
     for (const tool of TOOLS) {
@@ -74,18 +83,23 @@ describe('editor store', () => {
     }
   });
 
-  it('selects and clears a frame', () => {
+  it('opens with the timeline between the panels, and cycles its width', () => {
     const store = open();
-    store.getState().selectFrame('frame-3');
-    expect(store.getState().selectedFrameId).toBe('frame-3');
-    store.getState().selectFrame(null);
-    expect(store.getState().selectedFrameId).toBeNull();
+    expect(store.getState().dockSpan).toBe('between');
+    store.getState().cycleDockSpan();
+    expect(store.getState().dockSpan).toBe('left');
+    store.getState().cycleDockSpan();
+    expect(store.getState().dockSpan).toBe('full');
+    store.getState().cycleDockSpan();
+    expect(store.getState().dockSpan).toBe('between');
   });
 
-  it('records the camera zoom', () => {
+  it('opens and closes the export dialog', () => {
     const store = open();
-    store.getState().setZoom(0.25);
-    expect(store.getState().zoom).toBe(0.25);
+    store.getState().setExportOpen(true);
+    expect(store.getState().exportOpen).toBe(true);
+    store.getState().setExportOpen(false);
+    expect(store.getState().exportOpen).toBe(false);
   });
 
   it('opens and closes the shortcuts list', () => {
@@ -96,41 +110,45 @@ describe('editor store', () => {
     expect(store.getState().shortcutsOpen).toBe(false);
   });
 
-  it('sends camera commands to the registered canvas', () => {
+  it('clamps the timeline height between 160 and 440', () => {
     const store = open();
-    const canvas = vi.fn();
-    const unregister = store.getState().registerCanvas(canvas);
-    store.getState().runCanvasCommand('zoom-fit');
-    expect(canvas).toHaveBeenCalledExactlyOnceWith('zoom-fit');
+    store.getState().setDockHeight(1000);
+    expect(store.getState().dockHeight).toBe(440);
+    store.getState().setDockHeight(20);
+    expect(store.getState().dockHeight).toBe(160);
+    store.getState().setDockHeight(300.4);
+    expect(store.getState().dockHeight).toBe(300);
+  });
+
+  it('hands focus to the registered workspace', () => {
+    const store = open();
+    const focus = vi.fn();
+    const unregister = store.getState().registerWorkspace(focus);
+    store.getState().focusWorkspace();
+    expect(focus).toHaveBeenCalledTimes(1);
     unregister();
-    store.getState().runCanvasCommand('zoom-in');
-    expect(canvas).toHaveBeenCalledTimes(1);
+    store.getState().focusWorkspace();
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores camera commands while no canvas is mounted', () => {
-    expect(() => open().getState().runCanvasCommand('zoom-in')).not.toThrow();
+  it('does nothing when asked for focus while no workspace is mounted', () => {
+    expect(() => open().getState().focusWorkspace()).not.toThrow();
   });
 
-  it('keeps a newer canvas when an older one unregisters late', () => {
+  it('keeps a newer workspace when an older one unregisters late', () => {
     const store = open();
     const first = vi.fn();
     const second = vi.fn();
-    const unregisterFirst = store.getState().registerCanvas(first);
-    store.getState().registerCanvas(second);
+    const unregisterFirst = store.getState().registerWorkspace(first);
+    store.getState().registerWorkspace(second);
     unregisterFirst();
-    store.getState().runCanvasCommand('zoom-out');
-    expect(second).toHaveBeenCalledWith('zoom-out');
-  });
-
-  it('toggles whether the app is running', () => {
-    const store = open();
-    store.getState().toggleRunning();
-    expect(store.getState().running).toBe(true);
+    store.getState().focusWorkspace();
+    expect(second).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('selectors', () => {
-  it('shows both panels in Design', () => {
+  it('shows both panels in Edit', () => {
     expect(selectPanelsHidden(open().getState())).toEqual({ left: false, right: false });
   });
 
@@ -146,7 +164,7 @@ describe('selectors', () => {
     expect(selectPanelsHidden(store.getState())).toEqual({ left: true, right: true });
   });
 
-  it('hides the mode band only when the chrome is hidden in Design', () => {
+  it('hides the mode band only when the chrome is hidden in Edit', () => {
     const store = open();
     expect(selectModeBandHidden(store.getState())).toBe(false);
     store.getState().toggleChrome();
@@ -155,10 +173,10 @@ describe('selectors', () => {
     expect(selectModeBandHidden(store.getState())).toBe(false);
   });
 
-  it('reports what the panels cover', () => {
+  it('reports what the panels and the timeline cover', () => {
     const store = open();
-    expect(selectCover(store.getState())).toEqual({ start: 319, end: 307 });
+    expect(selectCover(store.getState())).toEqual({ start: 319, end: 307, bottom: 252 });
     store.getState().setMode('preview');
-    expect(selectCover(store.getState())).toEqual({ start: 0, end: 0 });
+    expect(selectCover(store.getState())).toEqual({ start: 0, end: 0, bottom: 0 });
   });
 });
