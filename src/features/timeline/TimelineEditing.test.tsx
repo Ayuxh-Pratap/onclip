@@ -279,6 +279,28 @@ describe('markers', () => {
     expect(timeline.getState().timeline.markers).toEqual([]);
   });
 
+  it('chooses a marker on a press; Alt and an arrow nudge it, Delete takes it away', async () => {
+    const { user, timeline } = open();
+    await user.keyboard('m');
+    const flag = screen.getByRole('button', { name: 'Marker 1, 0:07' });
+    await user.click(flag);
+    expect(timeline.getState().selection).toEqual({
+      kind: 'marker',
+      id: timeline.getState().timeline.markers[0]?.id,
+    });
+    expect(screen.getByRole('button', { name: 'Marker 1, 0:07' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.keyboard('{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}');
+    expect(timeline.getState().timeline.markers[0]?.time).toBe(8);
+    await user.keyboard('{Alt>}{ArrowLeft}{/Alt}');
+    expect(timeline.getState().timeline.markers[0]?.time).toBeCloseTo(8 - 1 / 30);
+    await user.keyboard('{Delete}');
+    expect(timeline.getState().timeline.markers).toEqual([]);
+    expect(timeline.getState().selection).toBeNull();
+  });
+
   it('moves the playhead to a marker pressed on the ruler', async () => {
     const { user, timeline } = open();
     await user.keyboard('m');

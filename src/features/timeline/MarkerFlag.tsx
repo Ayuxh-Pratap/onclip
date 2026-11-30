@@ -15,6 +15,7 @@ import { Popover, PopoverContent } from '@/components/ui/popover';
 import { tokens } from '@/design-system/tokens';
 import { cn } from '@/lib/cn';
 import { formatShort } from './timeline';
+import { selectedMarkerId } from './store';
 import { useTimeline, useTimelineActions } from './TimelineProvider';
 
 /**
@@ -25,6 +26,8 @@ export function MarkerFlag({ id, timeAt }: { id: string; timeAt: (clientX: numbe
   const actions = useTimelineActions();
   const marker = useTimeline((state) => state.timeline.markers.find((item) => item.id === id));
   const zoom = useTimeline((state) => state.zoom);
+  const selected = useTimeline((state) => selectedMarkerId(state.selection) === id);
+  const select = useTimeline((state) => state.select);
   const [dragged, setDragged] = useState<number | null>(null);
   const [renaming, setRenaming] = useState(false);
   const flag = useRef<HTMLButtonElement>(null);
@@ -53,7 +56,12 @@ export function MarkerFlag({ id, timeAt }: { id: string; timeAt: (clientX: numbe
       element.removeEventListener('pointercancel', up);
       setDragged(null);
       if (moved) actions.moveMarker(id, at, last);
-      else actions.seek(marker.time);
+      else {
+        // A press chooses the marker (Alt and an arrow nudge it, Delete takes it away) and moves
+        // the playhead to it.
+        actions.seek(marker.time);
+        select({ kind: 'marker', id });
+      }
     };
     element.addEventListener('pointermove', move);
     element.addEventListener('pointerup', up);
@@ -77,9 +85,11 @@ export function MarkerFlag({ id, timeAt }: { id: string; timeAt: (clientX: numbe
             ref={flag}
             type="button"
             aria-label={`${marker.label}, ${formatShort(marker.time)}`}
+            aria-pressed={selected}
             className={cn(
               'mt-0-75 h-playhead-head-height w-playhead-head-width flex-none',
               'cursor-pointer rounded-b-sm bg-primary touch-none outline-none',
+              'aria-pressed:bg-text-primary',
               'focus-ring:outline-(length:--spacing-border) focus-ring:outline-text-primary',
             )}
             onPointerDown={press}
